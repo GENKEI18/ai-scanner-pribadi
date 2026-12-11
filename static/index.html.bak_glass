@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>GEN SCANNER — Sucofindo</title>
+<style>
+:root{--bg:#0b1120;--card:#131c31;--card2:#1a2642;--border:#263554;--text:#f1f5f9;--muted:#94a3b8;--accent:#3b82f6}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:40px}
+#loginOverlay{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;z-index:999}
+.login-box{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:28px 22px;width:100%;max-width:360px;text-align:center}
+.logo-badge{width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,#0ea5e9,#2563eb);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;margin-bottom:12px}
+.login-box input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:#0f172a;color:#fff;font-size:15px;margin:14px 0 10px;text-align:center}
+.btn-primary{width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+#appContainer{display:none;flex-direction:column;max-width:680px;margin:0 auto;padding:14px}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 4px 16px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#06b6d4,#2563eb);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+.brand h1{font-size:16px}.brand p{font-size:10px;color:var(--muted)}
+.btn-hist{background:var(--card2);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer}
+.sec-lbl{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;margin-bottom:10px;text-transform:uppercase}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.m-card{position:relative;border-radius:14px;padding:16px 12px;text-align:center;cursor:pointer;border:2px solid transparent;color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px}
+.m-card.c-blue{background:linear-gradient(145deg,#0369a1,#0c4a6e)}
+.m-card.c-green{background:linear-gradient(145deg,#047857,#064e3b)}
+.m-card.c-amber{background:linear-gradient(145deg,#b45309,#78350f)}
+.m-card.c-purple{background:linear-gradient(145deg,#6d28d9,#4c1d95)}
+.m-card.active{border-color:#fbbf24}
+.m-badge{position:absolute;top:7px;right:7px;background:#fbbf24;color:#000;font-size:9px;font-weight:800;padding:2px 6px;border-radius:8px;display:none}
+.m-card.active .m-badge{display:inline-block}
+.m-title{font-size:12.5px;font-weight:800}.m-sub{font-size:10.5px;opacity:.85}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px}
+.thumb-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.thumb-item{position:relative;aspect-ratio:3/4;border-radius:8px;overflow:hidden;border:1px solid var(--border);cursor:pointer}
+.thumb-item img{width:100%;height:100%;object-fit:cover}
+.thumb-crop-tag{position:absolute;bottom:0;left:0;right:0;background:rgba(15,23,42,.85);font-size:9px;text-align:center;padding:3px;color:#38bdf8;font-weight:700}
+.btn-run{width:100%;padding:13px;border:none;border-radius:11px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:800;font-size:14px;cursor:pointer;margin-top:6px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.stat-box{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px 8px}
+.stat-box .s-k{font-size:10px;color:var(--muted)}.stat-box .s-v{font-size:14px;font-weight:800;margin:3px 0}.stat-box .s-s{font-size:10px;color:#34d399}
+.stat-box.warn{border-color:rgba(239,68,68,.5);background:rgba(127,29,29,.25)}.stat-box.warn .s-v{color:#fca5a5}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{background:var(--card2);border:1px solid var(--border);color:var(--text);padding:6px 11px;border-radius:16px;font-size:11px;font-weight:600;cursor:pointer}
+.chip.active{background:var(--accent);border-color:var(--accent)}
+.switch-row{display:flex;align-items:center;justify-content:space-between;background:var(--card2);padding:9px 12px;border-radius:10px;margin-top:8px;font-size:12px;font-weight:600}
+.tbl-wrap{overflow-x:auto;max-height:340px;border:1px solid var(--border);border-radius:10px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:11.5px;white-space:nowrap}
+th{background:#1e293b;color:var(--muted);padding:8px 7px;text-align:left;position:sticky;top:0}
+td{padding:7px;border-top:1px solid var(--border);cursor:pointer}
+tr.dup-row{background:rgba(245,158,11,.15)}
+td.doubt{background:rgba(59,130,246,.22);color:#93c5fd;font-weight:700}
+td.oos{background:rgba(239,68,68,.24);color:#fca5a5;font-weight:700}
+.fn-pill{background:#0f172a;border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:11px;margin:10px 0 8px;display:flex;justify-content:space-between}
+.dl-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
+.btn-dl{padding:11px 8px;border:none;border-radius:10px;font-weight:700;font-size:12px;color:#fff;cursor:pointer}
+.dl-xls{background:#059669}.dl-doc{background:#2563eb}.dl-pdf{background:#dc2626}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:16px;z-index:1000}
+.modal-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;width:100%;max-width:440px;max-height:88vh;overflow-y:auto}
+.crop-box{position:relative;width:100%;background:#000;border-radius:10px;overflow:hidden;margin:10px 0}
+.crop-box img{width:100%;display:block}
+.crop-guide{position:absolute;left:0;right:0;border-top:2px dashed #38bdf8;border-bottom:2px dashed #38bdf8;background:rgba(56,189,248,.18);pointer-events:none}
+</style>
+</head>
+<body>
+<div id="loginOverlay">
+  <div class="login-box">
+    <div class="logo-badge">GS</div>
+    <h2 style="font-size:18px">GEN SCANNER</h2>
+    <p style="font-size:12px;color:var(--muted);margin-top:4px">Sucofindo Field Inspection System</p>
+    <input type="text" id="pwd" placeholder="Masukkan Access Key (Bulanan / Admin)" onkeydown="if(event.key==='Enter')doLogin()">
+    <div id="err" style="color:#f87171;font-size:12px;margin-bottom:8px;display:none">Access Key tidak valid atau expired!</div>
+    <button class="btn-primary" onclick="doLogin()">Masuk dengan Key</button>
+  </div>
+</div>
+
+<div id="appContainer">
+  <header>
+    <div class="brand">
+      <div class="brand-icon">GS</div>
+      <div><h1>GEN SCANNER</h1><p>SUCOFINDO FIELD INSPECTION</p></div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center"><button id="btnAdminMon" class="btn-hist" style="display:none;background:#059669;border-color:#10b981;color:#fff;font-weight:700" onclick="openAdminMon()">🛡️ Monitor</button><button class="btn-hist" onclick="openHist()">🕒 Riwayat (<span id="histCount">0</span>)</button><button class="btn-hist" onclick="logoutKey()">🚪</button></div>
+  </header>
+
+  <div class="sec-lbl">Mode Pemindaian</div>
+  <div class="mode-grid">
+    <div class="m-card c-blue" id="card-aql-cam" onclick="pick('aql','AQL SCANNER (Kamera)','in-aql-cam','card-aql-cam')">
+      <span class="m-badge">✓ AKTIF</span>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      <div class="m-title">AQL SCANNER</div><div class="m-sub">Kamera → Form Excel AQL</div>
+    </div>
+    <div class="m-card c-green" id="card-gen-cam" onclick="pick('general','SCANNER (Kamera)','in-gen-cam','card-gen-cam')">
+      <span class="m-badge">✓ AKTIF</span>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+      <div class="m-title">SCANNER</div><div class="m-sub">Kamera → 100% Mirip Foto</div>
+    </div>
+    <div class="m-card c-amber" id="card-aql-gal" onclick="pick('aql','BANYAK FOTO AQL','in-aql-gal','card-aql-gal')">
+      <span class="m-badge">✓ AKTIF</span>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="15" height="15" rx="2"/><path d="M21 7v12a2 2 0 0 1-2 2H7"/></svg>
+      <div class="m-title">BANYAK FOTO AQL</div><div class="m-sub">Folder HP → Form Excel AQL</div>
+    </div>
+    <div class="m-card c-purple" id="card-gen-gal" onclick="pick('general','BANYAK FOTO SCAN','in-gen-gal','card-gen-gal')">
+      <span class="m-badge">✓ AKTIF</span>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <div class="m-title">BANYAK FOTO SCAN</div><div class="m-sub">Folder HP → 100% Mirip Foto</div>
+    </div>
+  </div>
+
+  <input type="file" id="in-aql-cam" accept="image/*" capture="environment" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0" onchange="addF(this.files)">
+  <input type="file" id="in-gen-cam" accept="image/*" capture="environment" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0" onchange="addF(this.files)">
+  <input type="file" id="in-aql-gal" accept="image/*" multiple style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0" onchange="addF(this.files)">
+  <input type="file" id="in-gen-gal" accept="image/*" multiple style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0" onchange="addF(this.files)">
+
+  <div class="panel" id="pCard" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><div id="mLbl" style="font-size:13px;font-weight:700"></div><div style="font-size:11px;color:var(--muted)">Ketuk foto untuk ✂️ Crop Area per Marking</div></div>
+      <button onclick="clr()" style="background:none;border:1px solid var(--border);color:#f87171;padding:4px 10px;border-radius:8px;font-size:11px">Hapus</button>
+    </div>
+    <div class="thumb-grid" id="tGrid"></div>
+    <button class="btn-run" id="bProc" onclick="run()">⚡ Proses Sekarang (<span id="sP">0</span> Foto)</button>
+    <div id="sS" style="text-align:center;font-size:11.5px;color:var(--muted);margin-top:6px"></div>
+  </div>
+
+  <div id="resArea" style="display:none">
+    <div class="panel" id="rekapPanel">
+      <div class="sec-lbl" style="margin-bottom:4px">📊 Rekap Inspeksi AQL</div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="s-k">Total Sampel</div><div class="s-v" id="stCount">0</div><div class="s-s" id="stTarget">-</div></div>
+        <div class="stat-box"><div class="s-k">Total Berat</div><div class="s-v" id="stWeight">0 Kg</div><div class="s-s" id="stAvg">Avg: 0 Kg</div></div>
+        <div class="stat-box warn" id="stWarnBox"><div class="s-k">Perlu Cek</div><div class="s-v" id="stWarn">0</div><div class="s-s" style="color:#fca5a5">Ketuk sel utk edit</div></div>
+      </div>
+    </div>
+
+    <div class="panel" id="lotPanel">
+      <div class="sec-lbl" style="margin-bottom:4px">✂️ Filter & Pisah per Marking (Lot)</div>
+      <div class="chip-row" id="lotChips"></div>
+      <div class="switch-row">
+        <span>📦 Otomatis 2 Bagian: Full Form + Cut per Marking</span>
+        <input type="checkbox" id="chkSplit" onchange="updateFnPreview()" style="width:18px;height:18px;accent-color:#10b981">
+      </div>
+    </div>
+
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="sec-lbl" style="margin:0">✏️ Edit Cepat Hasil Scan</div>
+        <span id="sR" style="font-size:11px;color:var(--muted)"></span>
+      </div>
+      <div id="mGrid" style="display:flex;flex-wrap:wrap;gap:8px;font-size:11px;color:#cbd5e1;margin-top:8px"></div>
+      <div class="tbl-wrap" id="tWrap"></div>
+      <div class="fn-pill"><span>📄 <b id="fnPreview">AQL_EXPORT.xlsx</b></span><span style="color:#34d399">Siap Unduh</span></div>
+      <div class="dl-grid">
+        <button class="btn-dl dl-xls" onclick="exp('excel')">📥 Unduh Excel</button>
+        <button class="btn-dl dl-doc" onclick="exp('word')">📝 Word</button>
+        <button class="btn-dl dl-pdf" onclick="exp('pdf')">📕 PDF</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="cropModal"><div class="modal-card">
+  <h3 style="font-size:15px">✂️ Crop Area Foto per Marking</h3>
+  <p style="font-size:11.5px;color:var(--muted);margin-top:3px">Geser batas atas & bawah untuk mengambil area tabel khusus 1 Lot saja.</p>
+  <div class="crop-box"><img id="cropImg" src=""><div class="crop-guide" id="cropGuide" style="top:10%;bottom:10%"></div></div>
+  <label style="font-size:11px">Batas Atas: <span id="lblTop">10</span>%</label>
+  <input type="range" id="rngTop" min="0" max="80" value="10" oninput="updCropGuide()" style="width:100%;margin:4px 0 8px">
+  <label style="font-size:11px">Batas Bawah: <span id="lblBot">90</span>%</label>
+  <input type="range" id="rngBot" min="20" max="100" value="90" oninput="updCropGuide()" style="width:100%;margin:4px 0 14px">
+  <div style="display:flex;gap:8px"><button onclick="applyCrop()" class="btn-primary" style="flex:1">Simpan Crop</button><button onclick="closeModal('cropModal')" style="padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:#fff">Batal</button></div>
+</div></div>
+
+<div class="modal" id="histModal"><div class="modal-card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="font-size:15px">🕒 Riwayat 10 Scan Terakhir</h3><button onclick="closeModal('histModal')" style="background:none;border:none;color:#fff;font-size:18px">✕</button></div>
+  <div id="histList" style="display:flex;flex-direction:column;gap:8px"></div>
+</div></div>
+<script>
+let mode='aql',files=[],resData=null,activeLot='ALL',cropIdx=-1;
+if(sessionStorage.getItem("gs_ok")==="1"){loginOverlay.style.display="none";appContainer.style.display="flex";}
+updHistCount();
+
+async function doLogin(){
+  const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:pwd.value})});
+  if(r.ok){sessionStorage.setItem("gs_ok","1");loginOverlay.style.display="none";appContainer.style.display="flex";}
+  else err.style.display="block";
+}
+function pick(m,lbl,inId,cardId){
+  if(mode!==m){files=[];renderThumbs();}
+  mode=m;mLbl.innerText="Mode: "+lbl;
+  document.querySelectorAll('.m-card').forEach(c=>c.classList.remove('active'));
+  document.getElementById(cardId).classList.add('active');
+  document.getElementById(inId).click();
+}
+function comp(f){
+  return new Promise(res=>{
+    const rd=new FileReader();rd.readAsDataURL(f);
+    rd.onload=e=>{
+      const im=new Image();im.src=e.target.result;
+      im.onload=()=>{
+        const c=document.createElement("canvas");let w=im.width,h=im.height;
+        if(w>1600){h=Math.round(h*1600/w);w=1600;}
+        c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);
+        c.toBlob(b=>res(new File([b],f.name,{type:"image/jpeg"})),"image/jpeg",0.82);
+      };
+    };
+  });
+}
+let batchDone=false;async function addF(fl){if(fl.length&&batchDone){files=[];batchDone=false;}if(!fl.length)return;for(let f of fl)files.push(await comp(f));renderThumbs();}
+function renderThumbs(){
+  pCard.style.display=files.length?"block":"none";sP.innerText=files.length;
+  tGrid.innerHTML=files.map((f,i)=>`<div class="thumb-item" onclick="openCrop(${i})"><img src="${URL.createObjectURL(f)}"><div class="thumb-crop-tag">✂️ Crop #${i+1}</div></div>`).join("");
+}
+function clr(){files=[];renderThumbs();}
+function openCrop(i){cropIdx=i;cropImg.src=URL.createObjectURL(files[i]);rngTop.value=10;rngBot.value=90;updCropGuide();cropModal.style.display="flex";}
+function updCropGuide(){
+  let t=parseInt(rngTop.value),b=parseInt(rngBot.value);
+  if(t>=b-5){t=b-5;rngTop.value=t;}
+  lblTop.innerText=t;lblBot.innerText=b;cropGuide.style.top=t+"%";cropGuide.style.bottom=(100-b)+"%";
+}
+function applyCrop(){
+  const im=new Image();im.src=cropImg.src;
+  im.onload=()=>{
+    const t=parseInt(rngTop.value)/100,b=parseInt(rngBot.value)/100,sy=Math.round(im.height*t),sh=Math.round(im.height*(b-t));
+    const c=document.createElement("canvas");c.width=im.width;c.height=sh;c.getContext("2d").drawImage(im,0,sy,im.width,sh,0,0,im.width,sh);
+    c.toBlob(bl=>{files[cropIdx]=new File([bl],files[cropIdx].name,{type:"image/jpeg"});renderThumbs();closeModal('cropModal');},"image/jpeg",0.85);
+  };
+}
+function closeModal(id){document.getElementById(id).style.display="none";}
+
+async function run(){
+  if(!files.length)return;
+  bProc.disabled=true;let sec=0;bProc.innerText="⏳ Memindai "+files.length+" foto... (0 dtk)";sS.innerText="Memproses dokumen...";
+  let tmr=setInterval(()=>{sec++;bProc.innerText="⏳ Memindai "+files.length+" foto... ("+sec+" dtk)";},1000);
+  sS.innerText="Mengompres foto di HP agar super cepat...";
+  const compressImg = (file) => new Promise((resolve) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let w = img.width, h = img.height, maxD = 1024;
+      if (Math.max(w, h) > maxD) {
+        if (w > h) { h = Math.round(h * maxD / w); w = maxD; }
+        else { w = Math.round(w * maxD / h); h = maxD; }
+      }
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      c.toBlob((blob) => resolve(blob || file), "image/jpeg", 0.78);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
+  });
+  const compressed = await Promise.all(files.map(compressImg));
+  sS.innerText="Memproses dokumen ke AI...";
+  try{
+        sS.innerText = `Mengunggah ${compressed.length} foto ke antrean server...`;
+const fd = new FormData();
+fd.append("mode", mode);
+for(let i=0; i<compressed.length; i++){
+    fd.append("files", compressed[i], (files[i].name||`scan_${i+1}`)+".jpg");
+}
+const rInit = await fetch("/api/scan", {method:"POST", body:fd});
+const initData = await rInit.json();
+if(!rInit.ok || !initData.job_id) throw new Error(initData.detail || "Gagal memulai antrean");
+const jobId = initData.job_id;
+let merged = null;
+while(!merged){
+    await new Promise(res => setTimeout(res, 2000));
+    try{
+        const rSt = await fetch("/api/scan_status/" + jobId);
+        if(!rSt.ok) continue;
+        const st = await rSt.json();
+        if(st.status === "processing"){
+            sS.innerText = st.progress || "AI sedang membaca dokumen di server...";
+        } else if(st.status === "done"){
+            merged = st.result;
+        } else if(st.status === "error"){
+            throw new Error(st.error || "Gagal memproses dokumen");
+        }
+    } catch(pollErr){
+        if(pollErr && pollErr.message && !pollErr.message.includes("fetch")) throw pollErr;
+        sS.innerText = "Menyambung kembali ke proses server...";
+    }
+}
+        resData=merged;activeLot='ALL';batchDone=true;saveHist(merged);show();sS.innerText="Selesai ("+compressed.length+" foto) dalam "+sec+" detik ✓";
+  }catch(e){alert(e.message);sS.innerText="Gagal: "+e.message;}
+  finally{clearInterval(tmr);bProc.disabled=false;bProc.innerText="⚡ Proses Sekarang ("+files.length+" Foto)";}
+}
+
+function getFilteredRows(){
+  if(!resData||!resData.rows)return[];
+  if(activeLot==='ALL')return resData.rows;
+  return resData.rows.filter(r=>(r.marking||resData.metadata?.marking||'UMUM').trim()===activeLot);
+}
+function show(){
+  if(!resData)return;
+  resArea.style.display="block";mGrid.innerHTML="";tWrap.innerHTML="";
+  if(resData.mode==="aql"){
+    rekapPanel.style.display="block";lotPanel.style.display="block";
+    const allRows=resData.rows||[],m=resData.metadata||{};
+    const lots=[...new Set(allRows.map(r=>(r.marking||m.marking||'UMUM').trim()))];
+    lotChips.innerHTML=`<div class="chip ${activeLot==='ALL'?'active':''}" onclick="setLot('ALL')">✓ Semua Lot (${allRows.length})</div>`+
+      lots.map(l=>`<div class="chip ${activeLot===l?'active':''}" onclick="setLot('${l}')">${l} (${allRows.filter(r=>(r.marking||m.marking||'UMUM').trim()===l).length})</div>`).join("");
+    const rows=getFilteredRows();
+    let totW=0,wCnt=0,doubtCnt=0,oosCnt=0,snMap={};
+    rows.forEach(r=>{
+      const sn=String(r.serial_number||'').trim();if(sn&&sn!=='-')snMap[sn]=(snMap[sn]||0)+1;
+      const w=parseFloat(String(r.berat||'').replace(',','.'));if(!isNaN(w)){totW+=w;wCnt++;if(w<18||w>32)oosCnt++;}
+      ['marking','ingot_ke','berat','pa','la','tinggi','pb','lb','serial_number'].forEach(k=>{if(String(r[k]||'').includes('[?]'))doubtCnt++;});
+    });
+    const dupCnt=Object.values(snMap).filter(v=>v>1).length,target=rows.length>125?200:125;
+    stCount.innerText=rows.length+" / "+target;
+    stTarget.innerText=rows.length>=target?"Lengkap (100%)":"Kurang "+(target-rows.length)+" baris";
+    stWeight.innerText=totW.toLocaleString('id-ID',{maximumFractionDigits:1})+" Kg";
+    stAvg.innerText="Avg: "+(wCnt?(totW/wCnt).toFixed(2):0)+" Kg";
+    stWarn.innerText=doubtCnt+" [?] | "+oosCnt+" OOS | "+dupCnt+" Dup";
+    stWarnBox.classList.toggle('warn',(doubtCnt+oosCnt+dupCnt)>0);
+    sR.innerText=rows.length+" Baris";
+    mGrid.innerHTML=`<div>Ketel: <b>${m.no_ketel||"-"}</b></div><div>Tonnage: <b>${m.tonnage||"-"}</b></div><div>Tgl: <b>${m.tanggal||"-"}</b></div><div>Brand: <b>${m.brand||"-"}</b></div>`;
+    const cols=['marking','ingot_ke','berat','pa','la','tinggi','pb','lb','serial_number'];
+    tWrap.innerHTML=`<table><thead><tr><th>Marking</th><th>Ingot</th><th>Berat</th><th>PA</th><th>LA</th><th>Tinggi</th><th>PB</th><th>LB</th><th>Serial</th></tr></thead><tbody>`+
+      rows.map(r=>{
+        const idx=allRows.indexOf(r),sn=String(r.serial_number||'').trim(),isDup=sn&&sn!=='-'&&snMap[sn]>1;
+        return `<tr class="${isDup?'dup-row':''}">`+cols.map(k=>{
+          const val=r[k]??"",sVal=String(val);let cls=sVal.includes("[?]")?"doubt":"";
+          if(k==='berat'){const w=parseFloat(sVal.replace(',','.'));if(!isNaN(w)&&(w<18||w>32))cls="oos";}
+          return `<td class="${cls}" onclick="editCell(${idx},'${k}')">${val}</td>`;
+        }).join("")+`</tr>`;
+      }).join("")+`</tbody></table>`;
+  }else{
+    rekapPanel.style.display="none";lotPanel.style.display="none";
+    let tr=0,h="";
+    (resData.pages||[]).forEach((p,i)=>{
+      h+=`<div style="padding:10px"><b>Hal ${i+1}: ${p.title||""}</b><pre style="white-space:pre-wrap;font-size:11px;color:#cbd5e1">${p.header_notes||""}</pre>`;
+      (p.tables||[]).forEach(t=>{
+        h+=`<table><thead><tr>`+(t.headers||[]).map(x=>`<th>${x}</th>`).join("")+`</tr></thead><tbody>`+(t.rows||[]).map(rw=>{tr++;return`<tr>`+rw.map(c=>`<td>${c??""}</td>`).join("")+`</tr>`;}).join("")+`</tbody></table>`;
+      });h+=`</div>`;
+    });
+    sR.innerText=tr+" Baris";tWrap.innerHTML=h;
+  }
+  updateFnPreview();
+}
+function setLot(l){activeLot=l;show();}
+function editCell(idx,key){
+  const cur=resData.rows[idx][key]??"",nxt=prompt("Koreksi nilai "+key.toUpperCase()+":",String(cur).replace("[?]","").trim());
+  if(nxt!==null){resData.rows[idx][key]=nxt;show();}
+}
+function getSmartFilename(ext){
+  const d=new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}).replace(/ /g,'-');
+  if(resData?.mode==='aql'){
+    if(chkSplit.checked)return `AQL_LENGKAP_${d}.${ext}`;
+    const mk=activeLot!=='ALL'?activeLot:(resData.metadata?.marking||resData.rows?.[0]?.marking||'AQL');
+    return `AQL_${String(mk).replace(/[^a-zA-Z0-9_-]/g,'_')}_${d}.${ext}`;
+  }
+  return `DOC_SCAN_${d}.${ext}`;
+}
+function updateFnPreview(){fnPreview.innerText=getSmartFilename('xlsx');}
+function exp(fmt){
+  try {
+    if(typeof dcLog==="function") dcLog("Klik Unduh Form: "+fmt+" | resData="+(!!resData)+" | rows="+(resData&&resData.rows?resData.rows.length:0));
+    if(!resData){ alert("Data kosong! Silakan buka riwayat terlebih dahulu."); return; }
+    const ext = fmt==='excel'?'xlsx':fmt==='word'?'docx':'pdf';
+    const fname = typeof getSmartFilename==='function' ? getSmartFilename(ext) : ('GEN_SCAN.'+ext);
+    let payload = JSON.parse(JSON.stringify(resData));
+    const chk = document.getElementById('chkSplit');
+    payload.split_lot = chk ? chk.checked : false;
+    if(typeof activeLot!=='undefined' && activeLot!=='ALL' && Array.isArray(payload.rows)){
+      payload.rows = payload.rows.filter(r=>(r.marking||'')===activeLot);
+    }
+    const prev = document.getElementById('fnPreview');
+    if(prev) prev.innerHTML = "⏳ Mengunduh <b>"+fname+"</b>...";
+
+    fetch('/api/prepare_download', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fmt: fmt, filename: fname, payload: payload })
+  })
+  .then(r => {
+      if (!r.ok) return r.text().then(t => { throw new Error(t || ('HTTP ' + r.status)); });
+      return r.json();
+  })
+  .then(res => {
+      if (!res.url) throw new Error("URL unduhan kosong");
+      if (prev) batchDone=true;prev.innerHTML = "✅ File siap! <a href=\"" + res.url + "?v=" + Date.now() + "\" download=\"" + fname + "\" style=\"color:#10b981;font-weight:bold;text-decoration:underline\">📥 Klik di sini untuk simpan " + fname + "</a>";
+      window.location.href = res.url + '?v=' + Date.now();
+  })
+  .catch(err => {
+      if (prev) prev.innerHTML = "❌ Gagal unduh: " + err.message;
+      if (typeof dcLog === "function") dcLog("EXP_FORM_ERR: " + err.message);
+  });
+  } catch(e) {
+    if(typeof dcLog==="function") dcLog("EXP_FORM_ERR: "+e.message);
+    alert("Error Unduh: "+e.message);
+  }
+}
+function saveHist(d){
+  let h=JSON.parse(localStorage.getItem("gs_hist")||"[]");
+  const title=d.mode==='aql'?(d.metadata?.marking||d.rows?.[0]?.marking||'Scan AQL')+" ("+(d.rows?.length||0)+" baris)":"Dokumen Umum";
+  h.unshift({time:new Date().toLocaleString('id-ID'),title,data:d});
+  if(h.length>10)h=h.slice(0,10);localStorage.setItem("gs_hist",JSON.stringify(h));updHistCount();
+}
+function updHistCount(){histCount.innerText=JSON.parse(localStorage.getItem("gs_hist")||"[]").length;}
+function delHist(i){
+  let h=JSON.parse(localStorage.getItem("gs_hist")||"[]");
+  h.splice(i,1);
+  localStorage.setItem("gs_hist",JSON.stringify(h));
+  updHistCount();openHist();
+}
+function clearAllHist(){
+  if(!confirm("Hapus semua riwayat scan?"))return;
+  localStorage.removeItem("gs_hist");
+  updHistCount();openHist();
+}
+function openHist(){
+  const h=JSON.parse(localStorage.getItem("gs_hist")||"[]");
+  const clearBtn=h.length?`<button onclick="clearAllHist()" style="width:100%;margin-bottom:8px;padding:7px;border-radius:8px;border:1px solid #ef4444;background:rgba(239,68,68,0.12);color:#ef4444;font-weight:700;font-size:11.5px;cursor:pointer">🗑️ Hapus Semua Riwayat</button>`:"";
+  histList.innerHTML=h.length?clearBtn+h.map((item,i)=>`<div style="background:var(--card2);padding:10px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:6px"><div style="flex:1"><div style="font-size:12.5px;font-weight:700">${item.title}</div><div style="font-size:10.5px;color:var(--muted)">${item.time}</div></div><button onclick="loadHist(${i})" class="btn-primary" style="width:auto;padding:6px 12px;font-size:11.5px">Buka</button><button onclick="delHist(${i})" style="width:auto;padding:6px 10px;border-radius:8px;border:1px solid #ef4444;background:transparent;color:#ef4444;font-weight:700;font-size:11.5px">✕</button></div>`).join(""):'<p style="font-size:12px;color:var(--muted)">Belum ada riwayat scan.</p>';
+  histModal.style.display="flex";
+}
+function loadHist(i){const h=JSON.parse(localStorage.getItem("gs_hist")||"[]");if(h[i]){resData=h[i].data;activeLot='ALL';show();closeModal('histModal');}}
+</script>
+<script>
+function dcLog(m){fetch("/api/client_err",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({msg:m})}).catch(()=>{});}
+window.addEventListener("error",e=>dcLog("JS_ERR: "+e.message+" L:"+e.lineno));
+window.addEventListener("unhandledrejection",e=>dcLog("PROMISE: "+(e.reason?.message||e.reason)));
+</script><div id="adminModal" class="modal" style="display:none;z-index:1100"><div class="modal-card" style="max-width:640px;width:96%">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="font-size:16px">🛡️ Monitoring Admin & Key Bulanan</h3><button class="btn-hist" onclick="closeModal('adminModal')">✕</button></div>
+<div style="background:#0f172a;border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:10px">
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<input id="newKeyLabel" type="text" placeholder="Nama User / Tim" style="flex:1;min-width:150px;padding:9px;border-radius:8px;border:1px solid var(--border);background:#111c32;color:#fff;font-size:13px">
+<input id="newKeyDays" type="number" value="30" min="1" max="365" style="width:68px;padding:9px;border-radius:8px;border:1px solid var(--border);background:#111c32;color:#fff;font-size:13px;text-align:center">
+<button class="btn-primary" style="width:auto;padding:9px 12px;font-size:13px" onclick="createMonthlyKey()">+ Buat Key</button>
+</div>
+<div id="createdKeyBox" style="display:none;margin-top:8px;padding:8px;border-radius:8px;background:rgba(16,185,129,.15);border:1px solid #10b981;font-size:13px;justify-content:space-between;align-items:center">
+<span>Key: <b id="createdKeyVal" style="font-family:monospace;color:#34d399"></b></span>
+<button class="btn-hist" style="background:#059669;color:#fff;border:none" onclick="copyText(document.getElementById('createdKeyVal').innerText)">📋 Salin</button>
+</div></div>
+<div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px;font-weight:700;color:var(--muted)">DAFTAR KEY (30 HARI)</span><button class="btn-hist" style="padding:3px 8px;font-size:11px" onclick="loadAdminOverview()">🔄 Refresh</button></div>
+<div id="adminKeyList" style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:10px"></div>
+<div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px">LOG AKTIVITAS</div>
+<div id="adminLogList" style="max-height:150px;overflow-y:auto;background:#0f172a;border:1px solid var(--border);border-radius:8px;padding:8px;font-size:11px"></div>
+</div></div>
+<script>
+async function doLogin(){
+  const k=(document.getElementById("pwd").value||"").trim(),err=document.getElementById("err");err.style.display="none";
+  const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({access_key:k,password:k})});
+  const d=await r.json();if(!r.ok){err.innerText=d.detail||"Key salah!";err.style.display="block";return;}
+  localStorage.setItem("gs_key",k);document.getElementById("loginOverlay").style.display="none";document.getElementById("appContainer").style.display="flex";
+  const b=document.getElementById("btnAdminMon");if(b)b.style.display=(d.role==="admin")?"inline-flex":"none";
+}
+function logoutKey(){localStorage.removeItem("gs_key");location.reload();}
+function copyText(t){navigator.clipboard?.writeText(t);alert("Disalin: "+t);}
+function openAdminMon(){document.getElementById("adminModal").style.display="flex";loadAdminOverview();}
+async function loadAdminOverview(){
+  const k=localStorage.getItem("gs_key")||"",r=await fetch("/api/admin/overview",{headers:{"X-Access-Key":k}});if(!r.ok)return;const d=await r.json();
+  document.getElementById("adminKeyList").innerHTML=d.keys.map(x=>`<div style="background:#0f172a;border:1px solid #1e3a8a;border-radius:8px;padding:8px;font-size:12px"><div style="display:flex;justify-content:space-between"><b>${x.key_code} (${x.label})</b><span style="color:#34d399">${x.expired?'EXPIRED':(x.is_active?x.remaining:'NONAKTIF')}</span></div><div style="color:var(--muted);font-size:11px;margin:4px 0">Exp: ${x.expires_at} | Scan: ${x.scan_count}x</div><div style="display:flex;gap:5px"><button class="btn-hist" style="padding:3px 7px;font-size:11px" onclick="copyText('${x.key_code}')">Salin</button><button class="btn-hist" style="padding:3px 7px;font-size:11px" onclick="adminAct('/api/admin/keys/${x.id}/extend','POST')">+30 Hari</button><button class="btn-hist" style="padding:3px 7px;font-size:11px" onclick="adminAct('/api/admin/keys/${x.id}/toggle','POST')">${x.is_active?'Nonaktif':'Aktifkan'}</button><button class="btn-hist" style="padding:3px 7px;font-size:11px;color:#f87171" onclick="if(confirm('Hapus?'))adminAct('/api/admin/keys/${x.id}','DELETE')">Hapus</button></div></div>`).join("")||"Belum ada key";
+  document.getElementById("adminLogList").innerHTML=d.logs.map(l=>`<div>[${l.ts}] <b>${l.label||l.key_code}</b> ${l.action} ${l.detail}</div>`).join("")||"Belum ada log";
+}
+async function createMonthlyKey(){
+  const k=localStorage.getItem("gs_key")||"",label=document.getElementById("newKeyLabel").value.trim()||"User",days=parseInt(document.getElementById("newKeyDays").value||"30",10);
+  const r=await fetch("/api/admin/keys/create",{method:"POST",headers:{"Content-Type":"application/json","X-Access-Key":k},body:JSON.stringify({label,days})});
+  const d=await r.json();if(r.ok){document.getElementById("createdKeyVal").innerText=d.key_code;document.getElementById("createdKeyBox").style.display="flex";document.getElementById("newKeyLabel").value="";loadAdminOverview();}
+}
+async function adminAct(u,m){await fetch(u,{method:m,headers:{"X-Access-Key":localStorage.getItem("gs_key")||""}});loadAdminOverview();}
+window.addEventListener("DOMContentLoaded",()=>{const s=localStorage.getItem("gs_key");if(s){document.getElementById("pwd").value=s;doLogin();}});
+</script></body>
+</html>

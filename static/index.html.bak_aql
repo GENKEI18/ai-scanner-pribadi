@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GEN X PRO v2.0</title>
+<link rel="icon" type="image/png" href="/static/genxpro-logo.png">
+<style>
+:root{--bg:#070b14;--card:#0f172a;--border:rgba(255,255,255,.1);--text:#f8fafc;--muted:#94a3b8;--accent:#3b82f6}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.bg-watermark{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:0;user-select:none;opacity:.055}
+#loginOverlay{position:fixed;inset:0;background:radial-gradient(circle at top,#13203f,#070b14 75%);z-index:900;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{width:100%;max-width:380px;background:rgba(15,23,42,.92);border:1px solid var(--border);border-radius:20px;padding:26px 22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.inp{width:100%;background:#090f1d;border:1px solid var(--border);color:#fff;padding:11px 13px;border-radius:11px;font-size:13.5px;outline:none}
+.btn{border:none;border-radius:11px;padding:11px 16px;font-size:13.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn-primary{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;width:100%}
+.btn-green{background:linear-gradient(135deg,#10b981,#059669);color:#fff;width:100%}
+.btn-ghost{background:rgba(255,255,255,.06);color:#e2e8f0;border:1px solid var(--border)}
+.topbar{position:sticky;top:0;z-index:100;height:56px;background:rgba(7,11,20,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.menu-btn{width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid var(--border);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.side-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:290;display:none}
+.side-backdrop.open{display:block}
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:265px;background:#0b1120;border-right:1px solid var(--border);z-index:300;transform:translateX(-100%);transition:transform .24s ease;display:flex;flex-direction:column;padding:16px 12px}
+.sidebar.open{transform:translateX(0)}
+.nav-item{display:flex;align-items:center;gap:10px;padding:12px 13px;border-radius:12px;font-size:13.5px;font-weight:600;color:#cbd5e1;cursor:pointer;margin-bottom:4px}
+.nav-item:hover,.nav-item.active{background:rgba(59,130,246,.16);color:#fff;border:1px solid rgba(59,130,246,.35)}
+.ver-tag{font-size:11px;background:rgba(59,130,246,.2);color:#60a5fa;padding:2px 8px;border-radius:999px;border:1px solid rgba(59,130,246,.35)}
+.main-wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:14px}
+.welcome-hero{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100vh - 100px);text-align:center;padding:20px}
+.card{background:rgba(15,23,42,.88);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:12px}
+.mode-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.m-card{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:12px 10px;text-align:center;cursor:pointer;font-size:12px;font-weight:700}
+.thumb-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.thumb-grid img{width:100%;height:74px;object-fit:cover;border-radius:8px;border:1px solid var(--border)}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.stat-box{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;padding:9px;text-align:center}
+.stat-k{font-size:10.5px;color:var(--muted)}.stat-v{font-size:14px;font-weight:800;margin-top:2px}.stat-s{font-size:10px;color:#34d399}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tbl-wrap{overflow-x:auto;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border:1px solid var(--border);padding:6px 8px;text-align:left}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:800;display:none;align-items:center;justify-content:center;padding:14px}
+.modal-card{background:#0f172a;border:1px solid var(--border);border-radius:16px;padding:16px;width:100%;max-width:480px;max-height:88vh;overflow-y:auto}
+.tm-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.tm-tile{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:14px;padding:15px 10px;text-align:center;cursor:pointer}
+.tm-tile:hover,.tm-tile.active{border-color:#10b981;background:rgba(16,185,129,.14)}
+.tm-tile-ico{font-size:24px;display:block;margin-bottom:4px}.tm-tile-lbl{font-size:12.5px;font-weight:700}
+.tm-sub{display:none;background:rgba(9,15,29,.9);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+.tm-hist-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+.tm-hist-card{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.tm-hist-card img{width:100%;height:110px;object-fit:cover;display:block;cursor:pointer}
+</style>
+
+<style id="gx-mobile-lock">
+html,body{width:100%!important;max-width:100vw!important;overflow-x:hidden!important;margin:0!important;padding:0!important}
+#appContainer{width:100%!important;max-width:100vw!important;display:block!important;position:relative!important;overflow-x:hidden!important}
+.topbar{position:sticky!important;top:0!important;left:0!important;right:0!important;width:100%!important;z-index:500!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0 12px!important;height:56px!important}
+.menu-btn{position:relative!important;z-index:510!important;min-width:40px!important;height:40px!important;cursor:pointer!important;touch-action:manipulation!important}
+.side-backdrop{z-index:600!important}
+.sidebar{z-index:700!important;width:265px!important;max-width:80vw!important}
+.main-wrap{width:100%!important;max-width:100%!important;margin:0 auto!important;padding:14px!important;position:relative!important;z-index:10!important;box-sizing:border-box!important}
+.welcome-hero{width:100%!important;max-width:100%!important;min-height:calc(100vh - 80px)!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;padding:16px!important;margin:0!important}
+.welcome-hero img{max-width:260px!important;width:72vw!important;height:auto!important;margin:0 auto!important}
+</style>
+
+<style id="adminPanelProStyle">
+#adminModal{position:fixed !important;top:0 !important;left:0 !important;right:0 !important;bottom:0 !important;width:100vw !important;height:100vh !important;align-items:center !important;justify-content:center !important;padding:12px !important;z-index:99999 !important}
+#adminModal .modal-card{margin:auto !important;max-height:86vh !important;background:linear-gradient(180deg,#0b1326 0%,#080e1d 100%);border:1px solid rgba(56,189,248,.22);box-shadow:0 24px 60px rgba(0,0,0,.78);padding:16px;max-width:460px;width:94%;max-height:88vh;overflow-y:auto}
+.adm-box{background:rgba(15,23,42,.72);border:1px solid rgba(56,189,248,.16);border-radius:12px;padding:11px 12px;margin-bottom:10px}
+.adm-sec-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:11.5px;font-weight:800;letter-spacing:.4px;color:#e2e8f0}
+.adm-inp-card{background:rgba(15,23,42,.85);border:1px solid rgba(56,189,248,.22);border-radius:11px;padding:8px 10px;display:flex;align-items:center;gap:9px}
+.adm-ico-badge{width:34px;height:34px;border-radius:9px;background:rgba(37,99,235,.22);border:1px solid rgba(59,130,246,.35);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.adm-log-timeline{position:relative;padding-left:16px;max-height:150px;overflow-y:auto;font-size:11px;color:#cbd5e1}
+.adm-log-timeline::before{content:"";position:absolute;left:5px;top:4px;bottom:4px;border-left:2px dashed rgba(59,130,246,.45)}
+.adm-log-item{position:relative;margin-bottom:7px;line-height:1.35}
+.adm-log-item::before{content:"";position:absolute;left:-14px;top:5px;width:6px;height:6px;border-radius:50%;background:#3b82f6}
+</style>
+
+</head>
+<body>
+<div class="bg-watermark"><img src="/static/genxpro-logo.png" style="width:min(82vw,440px);height:auto"></div>
+<div id="loginOverlay">
+  <div class="login-card">
+    <img src="/static/genxpro-logo.png" style="width:170px;height:auto;margin:0 auto 12px;display:block;filter:drop-shadow(0 8px 24px rgba(37,99,235,.5))">
+    <div style="font-size:18px;font-weight:900;margin-bottom:4px">GEN X PRO <span class="ver-tag">v2.0</span></div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:16px">Masukkan Access Key untuk masuk ke workspace</div>
+    <input type="password" id="pwd" class="inp" placeholder="Access Key (Bulanan / Admin)" onkeydown="if(event.key==='Enter')doLogin()" style="margin-bottom:10px">
+    <div id="err" style="color:#f87171;font-size:12px;margin-bottom:8px;display:none">Access Key tidak valid atau expired</div>
+    <button type="button" class="btn btn-primary" onclick="doLogin()">Masuk Workspace</button>
+  </div>
+</div>
+<div id="appContainer" style="display:none">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button type="button" class="menu-btn" onclick="toggleSide(true)">☰</button>
+      <img src="/static/genxpro-logo.png" style="height:28px;width:auto">
+      <span id="topTitle" style="font-size:13.5px;font-weight:800;color:#e2e8f0">Beranda</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <button type="button" id="btnAdminMon" class="btn btn-ghost" style="display:none;padding:6px 10px;font-size:11.5px;border-color:#10b981;color:#34d399" onclick="document.body.appendChild(document.getElementById('adminModal'));/*skipAutoAdmin*/document.getElementById('adminModal').style.display='flex';loadAdminDevices()">🛡️ Admin</button>
+      
+    </div>
+  </header>
+  <div id="sideBackdrop" class="side-backdrop" onclick="toggleSide(false)"></div>
+  <aside id="sidebar" class="sidebar">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 6px 14px;border-bottom:1px solid var(--border);margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:8px"><img src="/static/genxpro-logo.png" style="height:30px;width:auto"><span style="font-weight:900;font-size:14px">GEN X PRO</span></div>
+      <button type="button" onclick="toggleSide(false)" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer">✕</button>
+    </div>
+    <div class="nav-item active" id="nav-home" onclick="openWorkspace('home')"><span>🏠</span> Beranda</div>
+    <div class="nav-item" id="nav-work" onclick="openWorkspace('work')"><span>📋</span> Form Kerja (AQL)</div>
+    <div class="nav-item" id="nav-samp" onclick="openWorkspace('samp')"><span>🧪</span> Form Kerja Sampling</div>
+    <div class="nav-item" id="nav-univ" onclick="openWorkspace('univ')"><span>📄</span> Scan Universal</div>
+    <div class="nav-item" id="nav-time" onclick="openWorkspace('time')"><span>📸</span> Kamera Timemark</div>
+    <div class="nav-item" onclick="toggleSide(false);openHist()"><span>🗂️</span> Riwayat Hasil</div>
+    <div style="margin-top:auto;border-top:1px solid var(--border);padding-top:10px">
+      <div class="nav-item" style="color:#f87171" onclick="logoutKey()"><span>🚪</span> Keluar</div>
+    </div>
+  </aside>
+  <main class="main-wrap">
+    <section id="sec-home" class="welcome-hero">
+      <div style="width:min(82vw,320px);margin:0 auto"><img src="/static/genxpro-logo.png" style="width:100%;height:auto;display:block;filter:drop-shadow(0 12px 30px rgba(37,99,235,.55))"></div>
+      <h1 style="font-size:26px;font-weight:900;letter-spacing:.8px;margin-top:12px">GEN X PRO <span class="ver-tag">v2.0</span></h1>
+      <p style="font-size:13px;color:var(--muted);max-width:300px;margin-top:6px">Ketuk ikon menu <b>☰</b> di pojok kiri atas untuk memilih fitur.</p>
+    </section>
+    <section id="sec-time" style="display:none">
+      <div class="card">
+        <div style="font-size:16px;font-weight:800;margin-bottom:12px">📸 Kamera Timemark</div>
+        <input type="file" id="tmCamInput" accept="image/*" capture="environment" style="display:none" onchange="renderTimemark(this.files[0])">
+        <input type="file" id="tmGalInput" accept="image/*" style="display:none" onchange="renderTimemark(this.files[0])">
+        <div class="tm-tiles">
+          <div class="tm-tile" id="tm-tile-cam" onclick="setTmTile('cam');document.getElementById('tmCamInput').click()"><span class="tm-tile-ico">📷</span><span class="tm-tile-lbl">Kamera</span></div>
+          <div class="tm-tile" id="tm-tile-gal" onclick="setTmTile('gal');document.getElementById('tmGalInput').click()"><span class="tm-tile-ico">🖼️</span><span class="tm-tile-lbl">Galeri</span></div>
+          <div class="tm-tile" id="tm-tile-set" onclick="toggleTmSub('set')"><span class="tm-tile-ico">⚙️</span><span class="tm-tile-lbl">Pengaturan</span></div>
+          <div class="tm-tile" id="tm-tile-his" onclick="toggleTmSub('his')"><span class="tm-tile-ico">🗂️</span><span class="tm-tile-lbl">Riwayat (<span id="tmHistBadge">0</span>)</span></div>
+        </div>
+        <div id="tmSub-set" class="tm-sub">
+          <div style="font-size:12px;font-weight:700;color:#34d399;margin-bottom:8px">Pengaturan Stempel Timemark</div>
+          <label style="font-size:11.5px;color:#cbd5e1;display:block;margin-bottom:4px">Logo Instansi / Perusahaan (di atas jam)</label>
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
+            <input type="file" id="tmLogoFile" accept="image/*" onchange="setTmLogo(this)" style="font-size:11px;flex:1">
+            <button type="button" onclick="clearTmLogo()" style="padding:5px 10px;border:none;border-radius:7px;background:#ef4444;color:#fff;font-size:11px;cursor:pointer">Hapus</button>
+          </div>
+          <div id="tmLogoStat" style="font-size:11px;color:#94a3b8;margin-bottom:10px">Belum ada logo</div>
+          <label style="font-size:11.5px;color:#cbd5e1;display:block;margin-bottom:4px">Waktu Foto</label>
+          <select id="tmTimeMode" onchange="toggleTmCustomTime()" class="inp" style="margin-bottom:8px"><option value="now">Otomatis (Saat Ini)</option><option value="manual">Atur Manual</option></select>
+          <input type="datetime-local" id="tmCustomDt" step="1" class="inp" style="display:none;margin-bottom:10px">
+          <label style="font-size:11.5px;color:#cbd5e1;display:block;margin-bottom:4px">Lokasi & Koordinat GPS</label>
+          <div style="display:flex;gap:6px;margin-bottom:10px">
+            <input type="text" id="tmLocText" class="inp" placeholder="Alamat & koordinat otomatis..." style="flex:1">
+            <button type="button" onclick="detectTmGps()" style="padding:0 12px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-size:11.5px;font-weight:700;cursor:pointer">GPS</button>
+          </div>
+          <label style="font-size:11.5px;color:#cbd5e1;display:block;margin-bottom:4px">Catatan Kegiatan</label>
+          <input type="text" id="tmNote" class="inp" placeholder="Contoh: PENIMBANGAN: BIJI BELITUNG">
+        </div>
+        <div id="tmSub-his" class="tm-sub">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:12px;font-weight:700;color:#34d399">Riwayat Foto Timemark</span>
+            <button type="button" onclick="clearTmHistory()" style="padding:4px 9px;border:none;border-radius:6px;background:#334155;color:#fff;font-size:11px;cursor:pointer">Bersihkan</button>
+          </div>
+          <div id="tmHistEmpty" style="font-size:12px;color:#94a3b8;text-align:center;padding:16px 0">Belum ada foto Timemark.</div>
+          <div id="tmHistGrid" class="tm-hist-grid"></div>
+        </div>
+        <canvas id="tmCanvas" style="display:none"></canvas>
+        <img id="tmPreviewImg" style="display:none;width:100%;border-radius:12px;margin-top:8px;border:1px solid var(--border)">
+        <button id="btnTmDl" type="button" onclick="downloadTimemark()" class="btn btn-primary" style="display:none;margin-top:10px">⬇️ Simpan / Download Foto Timemark</button>
+      </div>
+    </section>
+    
+    <section id="sec-samp" style="display:none">
+      <div class="card">
+        <div style="font-size:16px;font-weight:800;margin-bottom:4px">🧪 Form Kerja Sampling (Witness)</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-bottom:10px">Template <b>FOR/MIN-OPS/21</b> aktif otomatis. Ambil foto berurutan: <b>Foto 1 (Awal) → Foto 2 (Tengah) → Foto 3 (Akhir)</b>.</div>
+        <div style="background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center">
+          <span id="sampTplStat" style="font-size:11.5px;font-weight:700;color:#34d399">✅ Template Sampling_vyKU15.docx Aktif</span>
+          <button type="button" onclick="document.getElementById('sampDocxFile').click()" style="background:rgba(255,255,255,.08);border:1px solid var(--border);color:#cbd5e1;border-radius:7px;padding:4px 8px;font-size:10.5px;cursor:pointer">Ganti .docx</button>
+          <input type="file" id="sampDocxFile" accept=".docx" onchange="if(this.files[0]){sampDocxFileObj=this.files[0];document.getElementById('sampTplStat').innerText='✅ '+this.files[0].name;}" style="display:none">
+        </div>
+        <div style="background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px">
+          <div style="font-size:12px;font-weight:700;color:#facc15;margin-bottom:8px">Pengaturan Stempel Timemark (Jam Bisa Diganti)</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+            <div><label style="font-size:11px;color:#cbd5e1;display:block;margin-bottom:3px">Waktu / Jam</label><select id="spTimeMode" onchange="toggleSpTime()" class="inp" style="padding:8px"><option value="now">Otomatis (Saat Ini)</option><option value="manual">Atur Manual</option></select></div>
+            <div><label style="font-size:11px;color:#cbd5e1;display:block;margin-bottom:3px">Logo Stempel</label><input type="file" id="spLogoInp" accept="image/*" onchange="setTmLogo(this);updSpLogoStat()" style="font-size:10.5px;width:100%"></div>
+          </div>
+          <input type="datetime-local" id="spCustomDt" step="1" class="inp" style="display:none;margin-bottom:8px">
+          <div id="spLogoStat" style="font-size:10.5px;color:#94a3b8;margin-bottom:8px"></div>
+          <div style="display:flex;gap:6px;margin-bottom:8px"><input type="text" id="spLocText" class="inp" placeholder="Alamat & koordinat GPS..." style="flex:1;padding:8px"><button type="button" onclick="detectSpGps()" style="padding:0 12px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-size:11px;font-weight:700;cursor:pointer">GPS</button></div>
+          <input type="text" id="spNote" class="inp" placeholder="Catatan kegiatan (opsional)..." style="padding:8px">
+        </div>
+        <input type="file" id="spSeqCam" accept="image/*" capture="environment" style="display:none" onchange="captureNextSamp(this.files[0])">
+        <input type="file" id="spSeqGal" accept="image/*" style="display:none" onchange="captureNextSamp(this.files[0])">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+          <button type="button" class="btn btn-primary" onclick="document.getElementById('spSeqCam').click()">📷 Ambil Foto ke-<span id="nextSlotNum">1</span></button>
+          <button type="button" class="btn btn-ghost" onclick="document.getElementById('spSeqGal').click()">🖼️ Galeri Foto ke-<span id="nextSlotNum2">1</span></button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+          <div style="background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:9px;text-align:center"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><span style="font-size:11.5px;font-weight:700">1. Awal</span><button type="button" onclick="clearSampSlot(1)" style="background:none;border:none;color:#f87171;font-size:11px;cursor:pointer">Hapus</button></div><div id="spEmpty1" style="height:95px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#64748b;border:1px dashed var(--border);border-radius:8px">Foto 1</div><img id="spPrev1" style="display:none;width:100%;height:95px;object-fit:cover;border-radius:8px"></div>
+          <div style="background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:9px;text-align:center"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><span style="font-size:11.5px;font-weight:700">2. Tengah</span><button type="button" onclick="clearSampSlot(2)" style="background:none;border:none;color:#f87171;font-size:11px;cursor:pointer">Hapus</button></div><div id="spEmpty2" style="height:95px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#64748b;border:1px dashed var(--border);border-radius:8px">Foto 2</div><img id="spPrev2" style="display:none;width:100%;height:95px;object-fit:cover;border-radius:8px"></div>
+          <div style="background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:9px;text-align:center"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><span style="font-size:11.5px;font-weight:700">3. Akhir</span><button type="button" onclick="clearSampSlot(3)" style="background:none;border:none;color:#f87171;font-size:11px;cursor:pointer">Hapus</button></div><div id="spEmpty3" style="height:95px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#64748b;border:1px dashed var(--border);border-radius:8px">Foto 3</div><img id="spPrev3" style="display:none;width:100%;height:95px;object-fit:cover;border-radius:8px"></div>
+          <div style="background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:9px;text-align:center"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><span style="font-size:11.5px;font-weight:700">4. Halaman 2</span><button type="button" onclick="clearSampSlot(4)" style="background:none;border:none;color:#f87171;font-size:11px;cursor:pointer">Hapus</button></div><div id="spEmpty4" style="height:95px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#64748b;border:1px dashed var(--border);border-radius:8px">Opsional</div><img id="spPrev4" style="display:none;width:100%;height:95px;object-fit:cover;border-radius:8px"></div>
+        </div>
+        <button type="button" onclick="exportSamplingDocx()" class="btn btn-green">📝 Download Form Word (.docx) Jadi</button>
+        <div id="sampStatus" style="text-align:center;font-size:11.5px;color:var(--muted);margin-top:8px"></div>
+      </div>
+    </section>
+
+    <section id="sec-ocr" style="display:none">
+      <div id="workPickBar" class="mode-bar">
+        <label for="in-aql-cam" class="m-card" id="card-aql-cam" style="display:block;cursor:pointer" onclick="setScanMode('aql')">📷<br>Kamera Form AQL</label>
+        <label for="in-aql-gal" class="m-card" id="card-aql-gal" style="display:block;cursor:pointer" onclick="setScanMode('aql')">🖼️<br>Galeri Form AQL</label>
+      </div>
+      <div id="univPickBar" class="mode-bar" style="display:none">
+        <label for="in-gen-cam" class="m-card" id="card-gen-cam" style="display:block;cursor:pointer" onclick="setScanMode('general')">📷<br>Kamera Universal</label>
+        <label for="in-gen-gal" class="m-card" id="card-gen-gal" style="display:block;cursor:pointer" onclick="setScanMode('general')">🖼️<br>Galeri Universal</label>
+      </div>
+
+      <input type="file" id="in-aql-cam" accept="image/*" capture="environment" style="display:none" onchange="onPickScanFiles(this.files,'aql')">
+      <input type="file" id="in-aql-gal" accept="image/*" multiple style="display:none" onchange="onPickScanFiles(this.files,'aql')">
+      <input type="file" id="in-gen-cam" accept="image/*" capture="environment" style="display:none" onchange="onPickScanFiles(this.files,'general')">
+      <input type="file" id="in-gen-gal" accept="image/*" multiple style="display:none" onchange="onPickScanFiles(this.files,'general')">
+
+      <div class="card" id="pcard" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div>
+            <div id="mLbl" style="font-size:13.5px;font-weight:800;color:#fff">Mode: BANYAK FOTO AQL</div>
+            <div style="font-size:11px;color:var(--muted)">Ketuk foto untuk ✂️ Crop Area per Marking</div>
+          </div>
+          <button type="button" onclick="clearScanQueue()" style="background:rgba(239,68,68,.16);border:1px solid rgba(239,68,68,.4);color:#fca5a5;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer">Hapus</button>
+        </div>
+        <div id="tGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px"></div>
+        <button type="button" id="bProc" onclick="runScanProcess()" class="btn btn-green">🚀 Proses Sekarang</button>
+        <div id="sS" style="text-align:center;font-size:11.5px;color:#94a3b8;margin-top:8px"></div>
+      </div>
+
+      <div class="card" id="rcard" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div style="font-size:14px;font-weight:800;color:#fff">📊 Hasil Pemindaian</div>
+          <span id="sr" style="font-size:11.5px;font-weight:700;color:#34d399">0 Baris</span>
+        </div>
+        <div id="rekapPanel" style="display:none;margin-bottom:10px">
+          <div id="mGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px"></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:11px;color:#cbd5e1">
+            <span id="stCount" style="background:rgba(255,255,255,.06);padding:4px 8px;border-radius:6px"></span>
+            <span id="stTarget" style="background:rgba(255,255,255,.06);padding:4px 8px;border-radius:6px"></span>
+            <span id="stWeight" style="background:rgba(255,255,255,.06);padding:4px 8px;border-radius:6px"></span>
+            <span id="stAvg" style="background:rgba(255,255,255,.06);padding:4px 8px;border-radius:6px"></span>
+            <span id="stWarn" style="background:rgba(245,158,11,.18);color:#fcd34d;padding:4px 8px;border-radius:6px"></span>
+          </div>
+        </div>
+        <div id="lotPanel" style="display:none;margin-bottom:8px">
+          <div id="lotChips" class="chip-row" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px"></div>
+          <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:#cbd5e1">
+            <input type="checkbox" id="chkSplit" onchange="updFilePreview()"> Cut Excel per Marking (1 File = 1 Marking)
+          </label>
+        </div>
+        <div class="tbl-wrap" id="tWrap" style="max-height:300px;overflow:auto;margin-bottom:10px"></div>
+        <div id="fnPreview" style="font-size:11.5px;color:#34d399;font-weight:700;margin-bottom:8px"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+          <button type="button" class="btn btn-green" style="padding:10px 6px;font-size:12px" onclick="dlScanExport('excel')">📊 Excel</button>
+          <button type="button" class="btn btn-primary" style="padding:10px 6px;font-size:12px" onclick="dlScanExport('word')">📝 Word</button>
+          <button type="button" class="btn btn-ghost" style="padding:10px 6px;font-size:12px" onclick="dlScanExport('pdf')">📕 PDF</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="modal" id="cropModal"><div class="modal-card">
+  <div style="font-weight:800;margin-bottom:8px">✂️ Crop Area Per Marking</div>
+  <div style="position:relative;overflow:hidden;border-radius:10px;background:#000"><img id="cropImg" src="" style="width:100%;display:block"><div id="cropGuide" style="position:absolute;left:0;right:0;top:10%;bottom:10%;border-top:2px solid #10b981;border-bottom:2px solid #10b981;background:rgba(16,185,129,.12);pointer-events:none"></div></div>
+  <label style="font-size:11.5px;display:block;margin-top:8px">Batas Atas: <span id="lblTop">10</span>%</label>
+  <input type="range" id="rngTop" min="0" max="80" value="10" oninput="updCropGuide()" style="width:100%">
+  <label style="font-size:11.5px;display:block;margin-top:6px">Batas Bawah: <span id="lblBot">90</span>%</label>
+  <input type="range" id="rngBot" min="20" max="100" value="90" oninput="updCropGuide()" style="width:100%">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn btn-ghost" onclick="document.getElementById('cropModal').style.display='none'">Batal</button><button class="btn btn-green" onclick="document.getElementById('cropModal').style.display='none'">Simpan Crop</button></div>
+</div></div>
+<div class="modal" id="histModal" onclick="if(event.target===this)this.style.display='none'"><div class="modal-card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="font-weight:800">🕒 Riwayat Scan</span><button class="btn btn-ghost" style="padding:4px 10px" onclick="document.getElementById('histModal').style.display='none'">✕</button></div>
+  <div id="histList" style="display:flex;flex-direction:column;gap:8px"></div>
+</div></div><script>
+function toggleSide(o){
+  var sb=document.getElementById('sidebar'),bd=document.getElementById('sideBackdrop');
+  if(!sb)return;
+  var open=(typeof o==='boolean')?o:!sb.classList.contains('open');
+  sb.style.transform=open?'translateX(0)':'translateX(-100%)';
+  sb.classList.toggle('open',open);
+  if(bd){bd.style.display=open?'block':'none';bd.classList.toggle('open',open);}
+}
+function openWorkspace(pg){
+  var h=document.getElementById('sec-home'),t=document.getElementById('sec-time'),o=document.getElementById('sec-ocr');
+  if(h)h.style.setProperty('display',(pg==='home')?'flex':'none','important');
+  if(t)t.style.setProperty('display',(pg==='time')?'block':'none','important');
+  if(o)o.style.setProperty('display',(pg==='work'||pg==='univ')?'block':'none','important');
+  var ttl=document.getElementById('topTitle');
+  if(ttl)ttl.innerText={home:'Beranda',work:'Form Kerja (AQL)',univ:'Scan Universal',time:'Kamera Timemark'}[pg]||'GEN X PRO';
+  ['home','work','univ','time'].forEach(function(k){var el=document.getElementById('nav-'+k);if(el)el.classList.toggle('active',k===pg);});
+  if(pg==='work'){
+    document.getElementById('workPickBar').style.display='grid';
+    document.getElementById('univPickBar').style.display='none';
+    if(typeof clr==='function')clr();
+  }
+  if(pg==='univ'){
+    document.getElementById('workPickBar').style.display='none';
+    document.getElementById('univPickBar').style.display='grid';
+    if(typeof clr==='function')clr();
+  }
+  if(pg==='time'){
+    updateTmLogoLabel();
+    var li=document.getElementById('tmLocText');
+    if(li&&li.value==='')detectTmGps();
+  }
+  toggleSide(false);
+}
+var tmLogoDataUrl=localStorage.getItem('gx_tm_logo')||'',tmResultBlob=null,tmPhotos=[];
+function updateTmLogoLabel(){var el=document.getElementById('tmLogoStat');if(el)el.innerText=tmLogoDataUrl?'Logo aktif tersimpan':'Belum ada logo';}
+function setTmLogo(inp){if(inp.files&&inp.files[0]){var r=new FileReader();r.onload=function(e){tmLogoDataUrl=e.target.result;localStorage.setItem('gx_tm_logo',tmLogoDataUrl);updateTmLogoLabel();};r.readAsDataURL(inp.files[0]);}}
+function clearTmLogo(){tmLogoDataUrl='';localStorage.removeItem('gx_tm_logo');updateTmLogoLabel();}
+function toggleTmCustomTime(){var m=document.getElementById('tmTimeMode').value,dt=document.getElementById('tmCustomDt');dt.style.display=(m==='manual')?'block':'none';if(m==='manual'&&dt.value===''){var now=new Date();now.setMinutes(now.getMinutes()-now.getTimezoneOffset());dt.value=now.toISOString().slice(0,19);}}
+function detectTmGps(){var inp=document.getElementById('tmLocText');if(!inp)return;inp.value='Mendeteksi GPS...';if(!navigator.geolocation){inp.value='GPS tidak didukung';return;}navigator.geolocation.getCurrentPosition(function(pos){var lat=pos.coords.latitude.toFixed(6),lon=pos.coords.longitude.toFixed(6);inp.value=lat+', '+lon;fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+lat+'&lon='+lon).then(function(r){return r.json();}).then(function(d){if(d&&d.display_name)inp.value=d.display_name.split(',').slice(0,4).join(',').trim()+' ('+lat+', '+lon+')';}).catch(function(){});},function(){inp.value='Izin GPS ditolak - ketik manual';},{enableHighAccuracy:true,timeout:10000});}
+function setTmTile(k){['cam','gal','set','his'].forEach(function(x){var el=document.getElementById('tm-tile-'+x);if(el)el.classList.toggle('active',x===k);});}
+function toggleTmSub(k){setTmTile(k);var pSet=document.getElementById('tmSub-set'),pHis=document.getElementById('tmSub-his');if(k==='set'){pSet.style.display=(pSet.style.display==='block')?'none':'block';pHis.style.display='none';}if(k==='his'){pHis.style.display=(pHis.style.display==='block')?'none':'block';pSet.style.display='none';renderTmHistory();}}
+function renderTmHistory(){var grid=document.getElementById('tmHistGrid'),emp=document.getElementById('tmHistEmpty'),bdg=document.getElementById('tmHistBadge');if(bdg)bdg.innerText=tmPhotos.length;if(!grid)return;if(!tmPhotos.length){grid.innerHTML='';if(emp)emp.style.display='block';return;}if(emp)emp.style.display='none';grid.innerHTML=tmPhotos.map(function(it,idx){return '<div class="tm-hist-card"><img src="'+it.url+'" onclick="previewTmItem('+idx+')"><div style="padding:8px"><div style="font-size:10.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+it.time+'</div><div style="font-size:9.5px;color:#8b92a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px">'+(it.loc||'Tanpa GPS')+'</div><button onclick="downloadTmItem('+idx+')" style="width:100%;padding:6px;border:none;border-radius:7px;background:#059669;color:#fff;font-size:11px;font-weight:700;cursor:pointer">Download</button></div></div>';}).join('');}
+function previewTmItem(idx){var it=tmPhotos[idx];if(!it)return;tmResultBlob=it.blob;var p=document.getElementById('tmPreviewImg');p.src=it.url;p.style.display='block';document.getElementById('btnTmDl').style.display='block';}
+function downloadTmItem(idx){var it=tmPhotos[idx];if(!it)return;var a=document.createElement('a');a.href=it.url;a.download=it.name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},1500);}
+function clearTmHistory(){tmPhotos=[];renderTmHistory();}
+function roundRectPath(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function genTmCode(){var c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='';for(var i=0;i<14;i++)s+=c[Math.floor(Math.random()*c.length)];return s;}
+function wrapCanvasLines(ctx,text,maxW){var words=text.split(' '),lines=[],cur='';for(var i=0;i<words.length;i++){var test=cur?cur+' '+words[i]:words[i];if(ctx.measureText(test).width>maxW&&cur){lines.push(cur);cur=words[i];}else{cur=test;}}if(cur)lines.push(cur);return lines;}
+function renderTimemark(file){if(!file)return;var img=new Image();img.onload=async function(){var cv=document.getElementById('tmCanvas');cv.width=img.naturalWidth;cv.height=img.naturalHeight;var ctx=cv.getContext('2d');ctx.drawImage(img,0,0);var w=cv.width,h=cv.height,sc=Math.max(w,h)/1400,pad=Math.round(32*sc);var mode=document.getElementById('tmTimeMode').value,dt=(mode==='manual'&&document.getElementById('tmCustomDt').value)?new Date(document.getElementById('tmCustomDt').value):new Date();var jamStr=dt.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace(/\./g,':'),tglOnly=dt.toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}),hariOnly=dt.toLocaleDateString('id-ID',{weekday:'long'});var locRaw=document.getElementById('tmLocText').value.trim(),nt=document.getElementById('tmNote').value.trim(),code=genTmCode();var coordMatch=locRaw.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/),addrText=locRaw.replace(/\s*\(-?\d+\.\d+\s*,\s*(-?\d+\.\d+)\)\s*/,'').trim(),coordStr='';if(coordMatch){var la=parseFloat(coordMatch[1]),lo=parseFloat(coordMatch[2]);coordStr='Koordinat: '+Math.abs(la).toFixed(6)+'°'+(la<0?'S':'N')+', '+Math.abs(lo).toFixed(6)+'°'+(lo<0?'W':'E');}var lg=null;if(tmLogoDataUrl){lg=await new Promise(function(r){var i=new Image();i.onload=function(){r(i);};i.onerror=function(){r(null);};i.src=tmLogoDataUrl;});}ctx.save();var grad=ctx.createLinearGradient(0,h*0.45,0,h);grad.addColorStop(0,'rgba(0,0,0,0)');grad.addColorStop(1,'rgba(0,0,0,0.68)');ctx.fillStyle=grad;ctx.fillRect(0,h*0.45,w,h*0.55);ctx.shadowColor='rgba(0,0,0,0.75)';ctx.shadowBlur=Math.round(6*sc);ctx.shadowOffsetY=Math.round(2*sc);ctx.textAlign='right';ctx.font='800 '+Math.round(26*sc)+'px Inter,sans-serif';ctx.fillStyle='#facc15';var wMark=ctx.measureText('mark').width;ctx.fillText('Time',w-pad-wMark,pad+Math.round(26*sc));ctx.fillStyle='#ffffff';ctx.fillText('mark',w-pad,pad+Math.round(26*sc));ctx.font='600 '+Math.round(17*sc)+'px Inter,sans-serif';ctx.fillStyle='rgba(255,255,255,0.92)';ctx.fillText('Foto 100% akurat',w-pad,pad+Math.round(48*sc));ctx.save();ctx.translate(w-Math.round(16*sc),h*0.56);ctx.rotate(-Math.PI/2);ctx.textAlign='left';ctx.font='600 '+Math.round(15*sc)+'px monospace';ctx.fillStyle='rgba(255,255,255,0.85)';ctx.fillText(code+'   Timemark Verified',0,0);ctx.restore();var fsCode=Math.round(18*sc),fsPill=Math.round(22*sc),fsAddr=Math.round(23*sc),fsTime=Math.round(82*sc),fsDate=Math.round(22*sc),curY=h-pad;ctx.textAlign='left';ctx.font='600 '+fsCode+'px Inter,sans-serif';ctx.fillStyle='rgba(255,255,255,0.88)';ctx.fillText('✔ Kode Foto: '+code,pad,curY);curY-=Math.round(24*sc);var pillH=Math.round(40*sc),pillPadX=Math.round(14*sc);if(nt){curY-=pillH;ctx.font='600 '+fsPill+'px Inter,sans-serif';var pw1=ctx.measureText(nt).width+pillPadX*2;ctx.fillStyle='rgba(255,255,255,0.22)';roundRectPath(ctx,pad,curY,Math.min(w-pad*2,pw1),pillH,Math.round(6*sc));ctx.fill();ctx.fillStyle='#ffffff';ctx.fillText(nt,pad+pillPadX,curY+Math.round(28*sc));curY-=Math.round(8*sc);}if(coordStr){curY-=pillH;ctx.font='600 '+fsPill+'px Inter,sans-serif';var pw2=ctx.measureText(coordStr).width+pillPadX*2;ctx.fillStyle='rgba(255,255,255,0.22)';roundRectPath(ctx,pad,curY,Math.min(w-pad*2,pw2),pillH,Math.round(6*sc));ctx.fill();ctx.fillStyle='#ffffff';ctx.fillText(coordStr,pad+pillPadX,curY+Math.round(28*sc));curY-=Math.round(14*sc);}if(addrText){ctx.font='500 '+fsAddr+'px Inter,sans-serif';ctx.fillStyle='#ffffff';var lines=wrapCanvasLines(ctx,addrText,w*0.72);for(var idx=lines.length-1;idx>=0;idx--){ctx.fillText(lines[idx],pad,curY);curY-=Math.round(fsAddr*1.28);}curY-=Math.round(8*sc);}ctx.font='700 '+fsTime+'px Inter,sans-serif';ctx.fillStyle='#ffffff';ctx.fillText(jamStr,pad,curY);var jamW=ctx.measureText(jamStr).width,barX=pad+jamW+Math.round(16*sc),barTop=curY-Math.round(fsTime*0.74),barH=Math.round(fsTime*0.76);ctx.fillStyle='#f59e0b';ctx.fillRect(barX,barTop,Math.round(5*sc),barH);var dateX=barX+Math.round(18*sc);ctx.font='600 '+fsDate+'px Inter,sans-serif';ctx.fillStyle='#ffffff';ctx.fillText(tglOnly,dateX,barTop+Math.round(24*sc));ctx.fillText(hariOnly,dateX,barTop+barH-Math.round(4*sc));curY=barTop-Math.round(18*sc);if(lg){var lH=Math.round(74*sc),lW=Math.round(lg.width*(lH/lg.height));ctx.drawImage(lg,pad,curY-lH,lW,lH);}ctx.restore();cv.toBlob(function(b){tmResultBlob=b;var url=URL.createObjectURL(b),fname='TIMEMARK_'+code+'.jpg';tmPhotos.unshift({url:url,blob:b,name:fname,time:tglOnly+' '+jamStr,loc:addrText||coordStr});renderTmHistory();var p=document.getElementById('tmPreviewImg');p.src=url;p.style.display='block';document.getElementById('tmSub-set').style.display='none';document.getElementById('btnTmDl').style.display='block';},'image/jpeg',0.95);};img.src=URL.createObjectURL(file);}
+function downloadTimemark(){if(!tmResultBlob)return;var u=URL.createObjectURL(tmResultBlob),a=document.createElement('a');a.href=u;a.download='TIMEMARK_'+Date.now()+'.jpg';document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u);},2000);}
+</script><script>
+let mode='aql',files=[],resData=null,activeLot='ALL',cropIdx=-1;
+if(sessionStorage.getItem("gs_ok")==="1"){loginOverlay.style.display="none";appContainer.style.display="flex";}
+updHistCount();
+
+async function doLogin(){
+  const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:pwd.value})});
+  if(r.ok){sessionStorage.setItem("gs_ok","1");loginOverlay.style.display="none";appContainer.style.display="flex";}
+  else err.style.display="block";
+}
+function pick(m,lbl,inId,cardId){
+  if(mode!==m){files=[];renderThumbs();}
+  mode=m;mLbl.innerText="Mode: "+lbl;
+  document.querySelectorAll('.m-card').forEach(c=>c.classList.remove('active'));
+  document.getElementById(cardId).classList.add('active');
+  document.getElementById(inId).click();
+}
+var files=[],curMode="aql",mode="aql",resData=null,activeLot="ALL",
+    pcard=document.getElementById("pcard"),
+    tGrid=document.getElementById("tGrid"),
+    bProc=document.getElementById("bProc")||document.querySelector("#pcard .btn-green"),
+    sS=document.getElementById("sS")||document.getElementById("st")||document.createElement("div"),
+    resArea=document.getElementById("resArea")||document.getElementById("rcard"),
+    mGrid=document.getElementById("mGrid")||document.getElementById("lotChips"),
+    tWrap=document.getElementById("tWrap")||document.querySelector(".tbl-wrap");
+function comp(f){
+  return new Promise(res=>{
+    const rd=new FileReader();rd.readAsDataURL(f);
+    rd.onload=e=>{
+      const im=new Image();im.src=e.target.result;
+      im.onload=()=>{
+        const c=document.createElement("canvas");let w=im.width,h=im.height;
+        if(w>1600){h=Math.round(h*1600/w);w=1600;}
+        c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);
+        c.toBlob(b=>res(new File([b],f.name,{type:"image/jpeg"})),"image/jpeg",0.82);
+      };
+    };
+  });
+}
+let batchDone=false;async function addF(fl){if(fl.length&&batchDone){files=[];batchDone=false;}if(!fl.length)return;for(let f of fl)files.push(await comp(f));renderThumbs();}
+function renderThumbs(){
+  pCard.style.display=files.length?"block":"none";sP.innerText=files.length;
+  tGrid.innerHTML=files.map((f,i)=>`<div class="thumb-item" onclick="openCrop(${i})"><img src="${URL.createObjectURL(f)}"><div class="thumb-crop-tag">✂️ Crop #${i+1}</div></div>`).join("");
+}
+function clr(){files=[];renderThumbs();}
+function openCrop(i){cropIdx=i;cropImg.src=URL.createObjectURL(files[i]);rngTop.value=10;rngBot.value=90;updCropGuide();cropModal.style.display="flex";}
+function updCropGuide(){
+  let t=parseInt(rngTop.value),b=parseInt(rngBot.value);
+  if(t>=b-5){t=b-5;rngTop.value=t;}
+  lblTop.innerText=t;lblBot.innerText=b;cropGuide.style.top=t+"%";cropGuide.style.bottom=(100-b)+"%";
+}
+function applyCrop(){
+  const im=new Image();im.src=cropImg.src;
+  im.onload=()=>{
+    const t=parseInt(rngTop.value)/100,b=parseInt(rngBot.value)/100,sy=Math.round(im.height*t),sh=Math.round(im.height*(b-t));
+    const c=document.createElement("canvas");c.width=im.width;c.height=sh;c.getContext("2d").drawImage(im,0,sy,im.width,sh,0,0,im.width,sh);
+    c.toBlob(bl=>{files[cropIdx]=new File([bl],files[cropIdx].name,{type:"image/jpeg"});renderThumbs();closeModal('cropModal');},"image/jpeg",0.85);
+  };
+}
+function closeModal(id){document.getElementById(id).style.display="none";}
+
+async function run(){
+  if(!files.length)return;
+  bProc.disabled=true;let sec=0;bProc.innerText="⏳ Memindai "+files.length+" foto... (0 dtk)";sS.innerText="Memproses dokumen...";
+  let tmr=setInterval(()=>{sec++;bProc.innerText="⏳ Memindai "+files.length+" foto... ("+sec+" dtk)";},1000);
+  sS.innerText="Mengompres foto di HP agar super cepat...";
+  const compressImg = (file) => new Promise((resolve) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let w = img.width, h = img.height, maxD = 1024;
+      if (Math.max(w, h) > maxD) {
+        if (w > h) { h = Math.round(h * maxD / w); w = maxD; }
+        else { w = Math.round(w * maxD / h); h = maxD; }
+      }
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      c.toBlob((blob) => resolve(blob || file), "image/jpeg", 0.78);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
+  });
+  const compressed = await Promise.all(files.map(compressImg));
+  sS.innerText="Memproses dokumen ke AI...";
+  try{
+        sS.innerText = `Mengunggah ${compressed.length} foto ke antrean server...`;
+const fd = new FormData();
+fd.append("mode", mode);
+for(let i=0; i<compressed.length; i++){
+    fd.append("files", compressed[i], (files[i].name||`scan_${i+1}`)+".jpg");
+}
+const rInit = await fetch("/api/scan", {method:"POST", body:fd});
+const initData = await rInit.json();
+if(!rInit.ok || !initData.job_id) throw new Error(initData.detail || "Gagal memulai antrean");
+const jobId = initData.job_id;
+let merged = null;
+while(!merged){
+    await new Promise(res => setTimeout(res, 2000));
+    try{
+        const rSt = await fetch("/api/scan_status/" + jobId);
+        if(!rSt.ok) continue;
+        const st = await rSt.json();
+        if(st.status === "processing"){
+            sS.innerText = st.progress || "AI sedang membaca dokumen di server...";
+        } else if(st.status === "done"){
+            merged = st.result;
+        } else if(st.status === "error"){
+            throw new Error(st.error || "Gagal memproses dokumen");
+        }
+    } catch(pollErr){
+        if(pollErr && pollErr.message && !pollErr.message.includes("fetch")) throw pollErr;
+        sS.innerText = "Menyambung kembali ke proses server...";
+    }
+}
+        resData=merged;activeLot='ALL';batchDone=true;saveHist(merged);show();sS.innerText="Selesai ("+compressed.length+" foto) dalam "+sec+" detik ✓";
+  }catch(e){alert(e.message);sS.innerText="Gagal: "+e.message;}
+  finally{clearInterval(tmr);bProc.disabled=false;bProc.innerText="⚡ Proses Sekarang ("+files.length+" Foto)";}
+}
+
+function getFilteredRows(){
+  if(!resData||!resData.rows)return[];
+  if(activeLot==='ALL')return resData.rows;
+  return resData.rows.filter(r=>(r.marking||resData.metadata?.marking||'UMUM').trim()===activeLot);
+}
+function show(){
+  if(!resData)return;
+  resArea.style.display="block";mGrid.innerHTML="";tWrap.innerHTML="";
+  if(resData.mode==="aql"){
+    rekapPanel.style.display="block";lotPanel.style.display="block";
+    const allRows=resData.rows||[],m=resData.metadata||{};
+    const lots=[...new Set(allRows.map(r=>(r.marking||m.marking||'UMUM').trim()))];
+    lotChips.innerHTML=`<div class="chip ${activeLot==='ALL'?'active':''}" onclick="setLot('ALL')">✓ Semua Lot (${allRows.length})</div>`+
+      lots.map(l=>`<div class="chip ${activeLot===l?'active':''}" onclick="setLot('${l}')">${l} (${allRows.filter(r=>(r.marking||m.marking||'UMUM').trim()===l).length})</div>`).join("");
+    const rows=getFilteredRows();
+    let totW=0,wCnt=0,doubtCnt=0,oosCnt=0,snMap={};
+    rows.forEach(r=>{
+      const sn=String(r.serial_number||'').trim();if(sn&&sn!=='-')snMap[sn]=(snMap[sn]||0)+1;
+      const w=parseFloat(String(r.berat||'').replace(',','.'));if(!isNaN(w)){totW+=w;wCnt++;if(w<18||w>32)oosCnt++;}
+      ['marking','ingot_ke','berat','pa','la','tinggi','pb','lb','serial_number'].forEach(k=>{if(String(r[k]||'').includes('[?]'))doubtCnt++;});
+    });
+    const dupCnt=Object.values(snMap).filter(v=>v>1).length,target=rows.length>125?200:125;
+    stCount.innerText=rows.length+" / "+target;
+    stTarget.innerText=rows.length>=target?"Lengkap (100%)":"Kurang "+(target-rows.length)+" baris";
+    stWeight.innerText=totW.toLocaleString('id-ID',{maximumFractionDigits:1})+" Kg";
+    stAvg.innerText="Avg: "+(wCnt?(totW/wCnt).toFixed(2):0)+" Kg";
+    stWarn.innerText=doubtCnt+" [?] | "+oosCnt+" OOS | "+dupCnt+" Dup";
+    stWarnBox.classList.toggle('warn',(doubtCnt+oosCnt+dupCnt)>0);
+    sR.innerText=rows.length+" Baris";
+    mGrid.innerHTML=`<div>Ketel: <b>${m.no_ketel||"-"}</b></div><div>Tonnage: <b>${m.tonnage||"-"}</b></div><div>Tgl: <b>${m.tanggal||"-"}</b></div><div>Brand: <b>${m.brand||"-"}</b></div>`;
+    const cols=['marking','ingot_ke','berat','pa','la','tinggi','pb','lb','serial_number'];
+    tWrap.innerHTML=`<table><thead><tr><th>Marking</th><th>Ingot</th><th>Berat</th><th>PA</th><th>LA</th><th>Tinggi</th><th>PB</th><th>LB</th><th>Serial</th></tr></thead><tbody>`+
+      rows.map(r=>{
+        const idx=allRows.indexOf(r),sn=String(r.serial_number||'').trim(),isDup=sn&&sn!=='-'&&snMap[sn]>1;
+        return `<tr class="${isDup?'dup-row':''}">`+cols.map(k=>{
+          const val=r[k]??"",sVal=String(val);let cls=sVal.includes("[?]")?"doubt":"";
+          if(k==='berat'){const w=parseFloat(sVal.replace(',','.'));if(!isNaN(w)&&(w<18||w>32))cls="oos";}
+          return `<td class="${cls}" onclick="editCell(${idx},'${k}')">${val}</td>`;
+        }).join("")+`</tr>`;
+      }).join("")+`</tbody></table>`;
+  }else{
+    rekapPanel.style.display="none";lotPanel.style.display="none";
+    let tr=0,h="";
+    (resData.pages||[]).forEach((p,i)=>{
+      h+=`<div style="padding:10px"><b>Hal ${i+1}: ${p.title||""}</b><pre style="white-space:pre-wrap;font-size:11px;color:#cbd5e1">${p.header_notes||""}</pre>`;
+      (p.tables||[]).forEach(t=>{
+        h+=`<table><thead><tr>`+(t.headers||[]).map(x=>`<th>${x}</th>`).join("")+`</tr></thead><tbody>`+(t.rows||[]).map(rw=>{tr++;return`<tr>`+rw.map(c=>`<td>${c??""}</td>`).join("")+`</tr>`;}).join("")+`</tbody></table>`;
+      });h+=`</div>`;
+    });
+    sR.innerText=tr+" Baris";tWrap.innerHTML=h;
+  }
+  updateFnPreview();
+}
+function setLot(l){activeLot=l;show();}
+function editCell(idx,key){
+  const cur=resData.rows[idx][key]??"",nxt=prompt("Koreksi nilai "+key.toUpperCase()+":",String(cur).replace("[?]","").trim());
+  if(nxt!==null){resData.rows[idx][key]=nxt;show();}
+}
+function getSmartFilename(ext){
+  const d=new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}).replace(/ /g,'-');
+  if(resData?.mode==='aql'){
+    if(chkSplit.checked)return `AQL_LENGKAP_${d}.${ext}`;
+    const mk=activeLot!=='ALL'?activeLot:(resData.metadata?.marking||resData.rows?.[0]?.marking||'AQL');
+    return `AQL_${String(mk).replace(/[^a-zA-Z0-9_-]/g,'_')}_${d}.${ext}`;
+  }
+  return `DOC_SCAN_${d}.${ext}`;
+}
+function updateFnPreview(){fnPreview.innerText=getSmartFilename('xlsx');}
+function exp(fmt){
+  try {
+    if(typeof dcLog==="function") dcLog("Klik Unduh Form: "+fmt+" | resData="+(!!resData)+" | rows="+(resData&&resData.rows?resData.rows.length:0));
+    if(!resData){ alert("Data kosong! Silakan buka riwayat terlebih dahulu."); return; }
+    const ext = fmt==='excel'?'xlsx':fmt==='word'?'docx':'pdf';
+    const fname = typeof getSmartFilename==='function' ? getSmartFilename(ext) : ('GEN_SCAN.'+ext);
+    let payload = JSON.parse(JSON.stringify(resData));
+    const chk = document.getElementById('chkSplit');
+    payload.split_lot = chk ? chk.checked : false;
+    if(typeof activeLot!=='undefined' && activeLot!=='ALL' && Array.isArray(payload.rows)){
+      payload.rows = payload.rows.filter(r=>(r.marking||'')===activeLot);
+    }
+    const prev = document.getElementById('fnPreview');
+    if(prev) prev.innerHTML = "⏳ Mengunduh <b>"+fname+"</b>...";
+
+    fetch('/api/prepare_download', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fmt: fmt, filename: fname, payload: payload })
+  })
+  .then(r => {
+      if (!r.ok) return r.text().then(t => { throw new Error(t || ('HTTP ' + r.status)); });
+      return r.json();
+  })
+  .then(res => {
+      if (!res.url) throw new Error("URL unduhan kosong");
+      if (prev) batchDone=true;prev.innerHTML = "✅ File siap! <a href=\"" + res.url + "?v=" + Date.now() + "\" download=\"" + fname + "\" style=\"color:#10b981;font-weight:bold;text-decoration:underline\">📥 Klik di sini untuk simpan " + fname + "</a>";
+      window.location.href = res.url + '?v=' + Date.now();
+  })
+  .catch(err => {
+      if (prev) prev.innerHTML = "❌ Gagal unduh: " + err.message;
+      if (typeof dcLog === "function") dcLog("EXP_FORM_ERR: " + err.message);
+  });
+  } catch(e) {
+    if(typeof dcLog==="function") dcLog("EXP_FORM_ERR: "+e.message);
+    alert("Error Unduh: "+e.message);
+  }
+}
+function saveHist(d){
+  let h=JSON.parse(localStorage.getItem("gs_hist")||"[]");
+  const title=d.mode==='aql'?(d.metadata?.marking||d.rows?.[0]?.marking||'Scan AQL')+" ("+(d.rows?.length||0)+" baris)":"Dokumen Umum";
+  h.unshift({time:new Date().toLocaleString('id-ID'),title,data:d});
+  if(h.length>10)h=h.slice(0,10);localStorage.setItem("gs_hist",JSON.stringify(h));updHistCount();
+}
+function updHistCount(){histCount.innerText=JSON.parse(localStorage.getItem("gs_hist")||"[]").length;}
+function delHist(i){
+  let h=JSON.parse(localStorage.getItem("gs_hist")||"[]");
+  h.splice(i,1);
+  localStorage.setItem("gs_hist",JSON.stringify(h));
+  updHistCount();openHist();
+}
+function clearAllHist(){
+  if(false&&!confirm("Hapus semua riwayat scan?"))return;
+  localStorage.removeItem("gs_hist");
+  updHistCount();openHist();
+}
+function openHist(){
+  const h=JSON.parse(localStorage.getItem("gs_hist")||"[]");
+  const clearBtn=h.length?`<button onclick="clearAllHist()" style="width:100%;margin-bottom:8px;padding:7px;border-radius:8px;border:1px solid #ef4444;background:rgba(239,68,68,0.12);color:#ef4444;font-weight:700;font-size:11.5px;cursor:pointer">🗑️ Hapus Semua Riwayat</button>`:"";
+  histList.innerHTML=h.length?clearBtn+h.map((item,i)=>`<div style="background:var(--card2);padding:10px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:6px"><div style="flex:1"><div style="font-size:12.5px;font-weight:700">${item.title}</div><div style="font-size:10.5px;color:var(--muted)">${item.time}</div></div><button onclick="loadHist(${i})" class="btn-primary" style="width:auto;padding:6px 12px;font-size:11.5px">Buka</button><button onclick="delHist(${i})" style="width:auto;padding:6px 10px;border-radius:8px;border:1px solid #ef4444;background:transparent;color:#ef4444;font-weight:700;font-size:11.5px">✕</button></div>`).join(""):'<p style="font-size:12px;color:var(--muted)">Belum ada riwayat scan.</p>';
+  histModal.style.display="flex";
+}
+function loadHist(i){const h=JSON.parse(localStorage.getItem("gs_hist")||"[]");if(h[i]){resData=h[i].data;activeLot='ALL';show();closeModal('histModal');}}
+</script>
+<script>
+function dcLog(m){fetch("/api/client_err",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({msg:m})}).catch(()=>{});}
+window.addEventListener("error",e=>dcLog("JS_ERR: "+e.message+" L:"+e.lineno));
+window.addEventListener("unhandledrejection",e=>dcLog("PROMISE: "+(e.reason?.message||e.reason)));
+</script><div id="adminModal" style="display:none" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:800;color:#fff">
+        <span style="font-size:18px">🛡️</span> Monitoring Admin & Key Bulanan
+      </div>
+      <div style="display:flex;gap:6px">
+        <button type="button" onclick="loadAdminOverview();loadAdminDevices()" style="width:30px;height:30px;border-radius:8px;border:1px solid rgba(56,189,248,.25);background:rgba(30,41,59,.8);color:#e2e8f0;font-size:13px;cursor:pointer" title="Refresh Semua">🔄</button>
+        <button type="button" onclick="document.getElementById('adminModal').style.display='none'" style="width:30px;height:30px;border-radius:8px;border:1px solid rgba(56,189,248,.25);background:rgba(30,41,59,.8);color:#e2e8f0;font-size:13px;font-weight:700;cursor:pointer" title="Tutup">✕</button>
+      </div>
+    </div>
+
+    <div class="adm-box">
+      <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:8px;margin-bottom:9px">
+        <div class="adm-inp-card">
+          <div class="adm-ico-badge">🔑</div>
+          <div style="min-width:0;flex:1">
+            <div style="font-size:9.5px;color:#94a3b8;margin-bottom:2px">Nama User / Tim</div>
+            <input type="text" id="newKeyLabel" placeholder="Nama User / Tim" style="width:100%;background:none;border:none;outline:none;color:#fff;font-size:12.5px;font-weight:700">
+          </div>
+        </div>
+        <div class="adm-inp-card">
+          <div class="adm-ico-badge">📅</div>
+          <div style="min-width:0;flex:1">
+            <div style="font-size:9.5px;color:#94a3b8;margin-bottom:2px">Durasi (Hari)</div>
+            <input type="number" id="newKeyDays" value="30" style="width:100%;background:none;border:none;outline:none;color:#fff;font-size:13px;font-weight:700">
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary" style="width:100%;padding:10px;border-radius:10px;font-weight:800;background:linear-gradient(90deg,#2563eb,#1d4ed8)" onclick="createMonthlyKey()">+ Buat Key</button>
+      <div id="createdKeyBox" style="display:none;margin-top:8px;padding:8px 10px;border-radius:9px;background:rgba(16,185,129,.14);border:1px solid #10b981;font-size:12.5px;justify-content:space-between;align-items:center">
+        <span>Key: <b id="createdKeyVal" style="font-family:monospace;color:#34d399"></b></span>
+        <button type="button" class="btn-hist" style="padding:4px 9px;background:#059669;color:#fff;border:none;font-size:11px" onclick="copyText(document.getElementById('createdKeyVal').innerText)">📋 Salin</button>
+      </div>
+    </div>
+
+    <div class="adm-box">
+      <div class="adm-sec-hdr">
+        <span>🔑 DAFTAR KEY (30 HARI)</span>
+        <button type="button" class="btn-hist" style="padding:3px 9px;font-size:11px" onclick="loadAdminOverview()">🔄 Refresh</button>
+      </div>
+      <div id="adminKeyList" style="max-height:210px;overflow-y:auto;display:flex;flex-direction:column;gap:7px"></div>
+    </div>
+
+    <div class="adm-box">
+      <div class="adm-sec-hdr">
+        <span>📱 PERANGKAT LOGIN & AKTIF</span>
+        <button type="button" class="btn-hist" style="padding:3px 9px;font-size:11px" onclick="loadAdminDevices()">🔄 Refresh</button>
+      </div>
+      <div id="adminDeviceList" style="max-height:185px;overflow-y:auto;display:flex;flex-direction:column;gap:7px"></div>
+    </div>
+
+    <div class="adm-box">
+      <div class="adm-sec-hdr">
+        <span>📘 LOG AKTIVITAS</span>
+        <button type="button" class="btn-hist" style="padding:3px 9px;font-size:11px" onclick="loadAdminOverview()">🔄 Refresh</button>
+      </div>
+      <div id="adminLogList" class="adm-log-timeline"></div>
+    </div>
+
+    <div class="adm-box" style="margin-bottom:0">
+      <div class="adm-sec-hdr" style="margin-bottom:6px">
+        <span>💻 INFO DEVICE</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:8px">
+        <div class="adm-inp-card" style="justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0">
+            <div class="adm-ico-badge">👤</div>
+            <div style="min-width:0">
+              <div style="font-size:9.5px;color:#94a3b8">Device ID / HWID</div>
+              <div id="admMyHwid" style="font-family:monospace;font-size:11.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">DEV-********</div>
+            </div>
+          </div>
+          <button type="button" onclick="copyText(localStorage.getItem('gx_dev_id')||'')" style="background:rgba(37,99,235,.22);border:1px solid rgba(59,130,246,.35);color:#93c5fd;border-radius:7px;padding:5px 7px;font-size:11px;cursor:pointer" title="Salin Device ID">📋</button>
+        </div>
+        <div class="adm-inp-card">
+          <div class="adm-ico-badge" style="background:rgba(16,185,129,.18);border-color:rgba(16,185,129,.4)">🛡️</div>
+          <div>
+            <div style="font-size:9.5px;color:#94a3b8">Status Device</div>
+            <span style="display:inline-block;margin-top:2px;padding:2px 8px;border-radius:6px;background:rgba(16,185,129,.22);border:1px solid rgba(16,185,129,.45);color:#34d399;font-size:10.5px;font-weight:800">Aktif</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+async function doLogin(){
+  const k=(document.getElementById("pwd").value||"").trim(),err=document.getElementById("err");err.style.display="none";
+  const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({access_key:k,password:k})});
+  const d=await r.json();if(!r.ok){err.innerText=d.detail||"Key salah!";err.style.display="block";return;}
+  localStorage.setItem("gs_key",k);document.getElementById("loginOverlay").style.display="none";document.getElementById("appContainer").style.display="flex";
+  const b=document.getElementById("btnAdminMon");if(b)b.style.display=(d.role==="admin")?"inline-flex":"none";
+}
+function logoutKey(){localStorage.removeItem("gs_key");location.reload();}
+function copyText(t){navigator.clipboard?.writeText(t);alert("Disalin: "+t);}
+function openAdminMon(){document.getElementById("adminModal").style.display="flex";loadAdminOverview();}
+async function loadAdminOverview(){
+  const k=localStorage.getItem("gs_key")||"",r=await fetch("/api/admin/overview",{headers:{"X-Access-Key":k}});if(!r.ok)return;const d=await r.json();
+  document.getElementById("adminKeyList").innerHTML=d.keys.map(x=>`<div style="background:#0f172a;border:1px solid #1e3a8a;border-radius:8px;padding:8px;font-size:12px"><div style="display:flex;justify-content:space-between"><b>${x.key_code} (${x.label})</b><span style="color:#34d399">${x.expired?'EXPIRED':(x.is_active?x.remaining:'NONAKTIF')}</span></div><div style="color:var(--muted);font-size:11px;margin:4px 0">Exp: ${x.expires_at} | Scan: ${x.scan_count}x</div><div style="display:flex;gap:5px"><button class="btn-hist" style="padding:3px 7px;font-size:11px" onclick="copyText('${x.key_code}')">Salin</button><button class="btn-hist" style="padding:3px 7px;font-size:11px" onclick="adminAct('/api/admin/keys/${x.id}/extend','POST')">+30 Hari</button><button class="btn-hist" style="padding:3px 7px;font-size:11px" onclick="adminAct('/api/admin/keys/${x.id}/toggle','POST')">${x.is_active?'Nonaktif':'Aktifkan'}</button><button class="btn-hist" style="padding:3px 7px;font-size:11px;color:#f87171" onclick="if(confirm('Hapus?'))adminAct('/api/admin/keys/${x.id}','DELETE')">Hapus</button></div></div>`).join("")||"Belum ada key";
+  document.getElementById("adminLogList").innerHTML=d.logs.map(l=>`<div>[${l.ts}] <b>${l.label||l.key_code}</b> ${l.action} ${l.detail}</div>`).join("")||"Belum ada log";
+}
+async function createMonthlyKey(){
+  const k=localStorage.getItem("gs_key")||"",label=document.getElementById("newKeyLabel").value.trim()||"User",days=parseInt(document.getElementById("newKeyDays").value||"30",10);
+  const r=await fetch("/api/admin/keys/create",{method:"POST",headers:{"Content-Type":"application/json","X-Access-Key":k},body:JSON.stringify({label,days})});
+  const d=await r.json();if(r.ok){document.getElementById("createdKeyVal").innerText=d.key_code;document.getElementById("createdKeyBox").style.display="flex";document.getElementById("newKeyLabel").value="";loadAdminOverview();}
+}
+async function adminAct(u,m){await fetch(u,{method:m,headers:{"X-Access-Key":localStorage.getItem("gs_key")||""}});loadAdminOverview();}
+window.addEventListener("DOMContentLoaded",()=>{const s=localStorage.getItem("gs_key");if(s){document.getElementById("pwd").value=s;doLogin();}});
+</script>
+<script>
+var sampDocxFileObj=null,sampBlobs={1:null,2:null,3:null,4:null};
+var _origOW=openWorkspace;
+openWorkspace=function(pg){
+  var sp=document.getElementById("sec-samp");
+  if(sp)sp.style.setProperty("display",(pg==="samp")?"block":"none","important");
+  _origOW(pg);
+  var ns=document.getElementById("nav-samp");if(ns)ns.classList.toggle("active",pg==="samp");
+  if(pg==="samp"){var t=document.getElementById("topTitle");if(t)t.innerText="Form Kerja Sampling";updSpLogoStat();var li=document.getElementById("spLocText");if(li&&li.value==="")detectSpGps();}
+};
+function updSpLogoStat(){var el=document.getElementById("spLogoStat");if(el)el.innerText=tmLogoDataUrl?"Logo stempel aktif tersimpan":"Belum ada logo stempel";}
+function toggleSpTime(){var m=document.getElementById("spTimeMode").value,dt=document.getElementById("spCustomDt");dt.style.display=(m==="manual")?"block":"none";if(m==="manual"&&dt.value===""){var now=new Date();now.setMinutes(now.getMinutes()-now.getTimezoneOffset());dt.value=now.toISOString().slice(0,19);}}
+function detectSpGps(){var inp=document.getElementById("spLocText");if(!inp)return;inp.value="Mendeteksi GPS...";if(!navigator.geolocation){inp.value="GPS tidak didukung";return;}navigator.geolocation.getCurrentPosition(function(pos){var lat=pos.coords.latitude.toFixed(6),lon=pos.coords.longitude.toFixed(6);inp.value=lat+", "+lon;var proto=String.fromCharCode(104,116,116,112,115,58,47,47);fetch(proto+"nominatim.openstreetmap.org/reverse?format=json&lat="+lat+"&lon="+lon).then(function(r){return r.json();}).then(function(d){if(d&&d.display_name)inp.value=d.display_name.split(",").slice(0,4).join(",").trim()+" ("+lat+", "+lon+")";}).catch(function(){});},function(){inp.value="Izin GPS ditolak - ketik manual";},{enableHighAccuracy:true,timeout:10000});}
+function updNextSlotBadge(){var nxt=1;for(var i=1;i<=4;i++){if(!sampBlobs[i]){nxt=i;break;}if(i===4)nxt=4;}document.getElementById("nextSlotNum").innerText=nxt;document.getElementById("nextSlotNum2").innerText=nxt;}
+function clearSampSlot(slot){sampBlobs[slot]=null;var p=document.getElementById("spPrev"+slot),e=document.getElementById("spEmpty"+slot);if(p){p.src="";p.style.display="none";}if(e)e.style.display="flex";updNextSlotBadge();}
+function captureNextSamp(file){
+  if(!file)return;
+  var slot=1;for(var i=1;i<=4;i++){if(!sampBlobs[i]){slot=i;break;}if(i===4)slot=4;}
+  var img=new Image();
+  img.onload=async function(){
+    var cv=document.getElementById("tmCanvas");var ratio=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight));cv.width=Math.round(img.naturalWidth*ratio);cv.height=Math.round(img.naturalHeight*ratio);
+    var ctx=cv.getContext("2d");ctx.drawImage(img,0,0);
+    var w=cv.width,h=cv.height,sc=Math.max(w,h)/1400,pad=Math.round(32*sc);
+    var mode=document.getElementById("spTimeMode").value,dt=(mode==="manual"&&document.getElementById("spCustomDt").value)?new Date(document.getElementById("spCustomDt").value):new Date();
+    var jamStr=dt.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}).split(".").join(":");
+    var tglOnly=dt.toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}),hariOnly=dt.toLocaleDateString("id-ID",{weekday:"long"});
+    var locRaw=document.getElementById("spLocText").value.trim(),nt=document.getElementById("spNote").value.trim(),code=genTmCode();
+    var coordStr="",addrText=locRaw;
+    var pOpen=locRaw.lastIndexOf("("),pClose=locRaw.lastIndexOf(")");
+    if(pOpen!==-1&&pClose>pOpen){
+      var inside=locRaw.slice(pOpen+1,pClose),pts=inside.split(",");
+      if(pts.length===2&&!isNaN(parseFloat(pts[0]))&&!isNaN(parseFloat(pts[1]))){
+        var la=parseFloat(pts[0]),lo=parseFloat(pts[1]);
+        coordStr="Koordinat: "+Math.abs(la).toFixed(6)+"°"+(la<0?"S":"N")+", "+Math.abs(lo).toFixed(6)+"°"+(lo<0?"W":"E");
+        addrText=locRaw.slice(0,pOpen).trim();
+      }
+    }else{
+      var pts2=locRaw.split(",");
+      if(pts2.length===2&&!isNaN(parseFloat(pts2[0]))&&!isNaN(parseFloat(pts2[1]))){
+        var la2=parseFloat(pts2[0]),lo2=parseFloat(pts2[1]);
+        coordStr="Koordinat: "+Math.abs(la2).toFixed(6)+"°"+(la2<0?"S":"N")+", "+Math.abs(lo2).toFixed(6)+"°"+(lo2<0?"W":"E");
+        addrText="";
+      }
+    }
+    var lg=null;if(tmLogoDataUrl){lg=await new Promise(function(r){var i=new Image();i.onload=function(){r(i);};i.onerror=function(){r(null);};i.src=tmLogoDataUrl;});}
+    ctx.save();
+    var grad=ctx.createLinearGradient(0,h*0.45,0,h);grad.addColorStop(0,"rgba(0,0,0,0)");grad.addColorStop(1,"rgba(0,0,0,0.68)");ctx.fillStyle=grad;ctx.fillRect(0,h*0.45,w,h*0.55);
+    ctx.shadowColor="rgba(0,0,0,0.75)";ctx.shadowBlur=Math.round(6*sc);ctx.shadowOffsetY=Math.round(2*sc);
+    ctx.textAlign="right";ctx.font="800 "+Math.round(26*sc)+"px Inter,sans-serif";ctx.fillStyle="#facc15";var wMark=ctx.measureText("mark").width;ctx.fillText("Time",w-pad-wMark,pad+Math.round(26*sc));ctx.fillStyle="#ffffff";ctx.fillText("mark",w-pad,pad+Math.round(26*sc));
+    ctx.font="600 "+Math.round(17*sc)+"px Inter,sans-serif";ctx.fillStyle="rgba(255,255,255,0.92)";ctx.fillText("Foto 100% akurat",w-pad,pad+Math.round(48*sc));
+    ctx.save();ctx.translate(w-Math.round(16*sc),h*0.56);ctx.rotate(-Math.PI/2);ctx.textAlign="left";ctx.font="600 "+Math.round(15*sc)+"px monospace";ctx.fillStyle="rgba(255,255,255,0.85)";ctx.fillText(code+"   Timemark Verified",0,0);ctx.restore();
+    var fsCode=Math.round(18*sc),fsPill=Math.round(22*sc),fsAddr=Math.round(23*sc),fsTime=Math.round(82*sc),fsDate=Math.round(22*sc),curY=h-pad;
+    ctx.textAlign="left";ctx.font="600 "+fsCode+"px Inter,sans-serif";ctx.fillStyle="rgba(255,255,255,0.88)";ctx.fillText("✔ Kode Foto: "+code,pad,curY);curY-=Math.round(24*sc);
+    var pillH=Math.round(40*sc),pillPadX=Math.round(14*sc);
+    if(nt){curY-=pillH;ctx.font="600 "+fsPill+"px Inter,sans-serif";var pw1=ctx.measureText(nt).width+pillPadX*2;ctx.fillStyle="rgba(255,255,255,0.22)";roundRectPath(ctx,pad,curY,Math.min(w-pad*2,pw1),pillH,Math.round(6*sc));ctx.fill();ctx.fillStyle="#ffffff";ctx.fillText(nt,pad+pillPadX,curY+Math.round(28*sc));curY-=Math.round(8*sc);}
+    if(coordStr){curY-=pillH;ctx.font="600 "+fsPill+"px Inter,sans-serif";var pw2=ctx.measureText(coordStr).width+pillPadX*2;ctx.fillStyle="rgba(255,255,255,0.22)";roundRectPath(ctx,pad,curY,Math.min(w-pad*2,pw2),pillH,Math.round(6*sc));ctx.fill();ctx.fillStyle="#ffffff";ctx.fillText(coordStr,pad+pillPadX,curY+Math.round(28*sc));curY-=Math.round(14*sc);}
+    if(addrText){ctx.font="500 "+fsAddr+"px Inter,sans-serif";ctx.fillStyle="#ffffff";var lines=wrapCanvasLines(ctx,addrText,w*0.72);for(var idx=lines.length-1;idx>=0;idx--){ctx.fillText(lines[idx],pad,curY);curY-=Math.round(fsAddr*1.28);}curY-=Math.round(8*sc);}
+    ctx.font="700 "+fsTime+"px Inter,sans-serif";ctx.fillStyle="#ffffff";ctx.fillText(jamStr,pad,curY);
+    var jamW=ctx.measureText(jamStr).width,barX=pad+jamW+Math.round(16*sc),barTop=curY-Math.round(fsTime*0.74),barH=Math.round(fsTime*0.76);ctx.fillStyle="#f59e0b";ctx.fillRect(barX,barTop,Math.round(5*sc),barH);
+    var dateX=barX+Math.round(18*sc);ctx.font="600 "+fsDate+"px Inter,sans-serif";ctx.fillStyle="#ffffff";ctx.fillText(tglOnly,dateX,barTop+Math.round(24*sc));ctx.fillText(hariOnly,dateX,barTop+barH-Math.round(4*sc));curY=barTop-Math.round(18*sc);
+    if(lg){var lH=Math.round(74*sc),lW=Math.round(lg.width*(lH/lg.height));ctx.drawImage(lg,pad,curY-lH,lW,lH);}
+    ctx.restore();
+    cv.toBlob(function(b){sampBlobs[slot]=b;var p=document.getElementById("spPrev"+slot),e=document.getElementById("spEmpty"+slot);if(e)e.style.display="none";if(p){p.src=URL.createObjectURL(b);p.style.display="block";}updNextSlotBadge();},"image/jpeg",0.82);
+  };
+  img.src=URL.createObjectURL(file);
+}
+async function exportSamplingDocx(){
+  var st=document.getElementById("sampStatus");
+  if(!sampBlobs[1]&&!sampBlobs[2]&&!sampBlobs[3]&&!sampBlobs[4]){st.innerText="⚠️ Ambil minimal Foto 1 terlebih dahulu!";return;}
+  st.innerText="⏳ Memasang foto Timemark ke posisi 1, 2, 3 pada Form Word...";
+  var fd=new FormData();
+  if(sampDocxFileObj)fd.append("template",sampDocxFileObj,sampDocxFileObj.name);
+  for(var i=1;i<=4;i++){if(sampBlobs[i])fd.append("photo"+i,sampBlobs[i],"slot"+i+".jpg");}
+  try{
+    var res=await fetch("/api/sampling-docx",{method:"POST",body:fd,headers:{"x-access-key":localStorage.getItem("gx_key")||""}});
+    if(!res.ok)throw new Error("Gagal membuat Form Word");
+    var blob=await res.blob();
+    var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="FORM_SAMPLING_WITNESS_"+Date.now()+".docx";document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u);},2000);
+    st.innerText="✅ Form Word (.docx) berhasil diunduh!";
+  }catch(e){st.innerText="❌ Error: "+e.message;}
+}
+</script>
+<script>
+(function(){
+  var _oldLoadDev = window.loadAdminDevices;
+  window.loadAdminDevices = async function(){
+    var el = document.getElementById('admMyHwid');
+    if(el) el.innerText = localStorage.getItem('gx_dev_id') || 'DEV-AKTIF';
+    if(_oldLoadDev) return _oldLoadDev();
+  };
+})();
+</script>
+<script src="/static/sampling-addon.js?v=18"></script>
+</body>
+</html>

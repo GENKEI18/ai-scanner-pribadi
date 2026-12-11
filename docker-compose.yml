@@ -1,0 +1,11 @@
+services:
+  gen-scanner:
+    build: .
+    container_name: gen-scanner
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
